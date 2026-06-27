@@ -291,12 +291,12 @@ Negligible at MVP scale (medium user target, single practice set). The `(child_i
 
 #### Automated
 
-- [x] 3.1 `npm run db:types` succeeds
-- [x] 3.2 `src/lib/database.types.ts` references all six tables
-- [x] 3.3 `src/types.ts` exists with domain aliases
-- [x] 3.4 `npm run lint` passes
+- [x] 3.1 `npm run db:types` succeeds — f6a50ba
+- [x] 3.2 `src/lib/database.types.ts` references all six tables — f6a50ba
+- [x] 3.3 `src/types.ts` exists with domain aliases — f6a50ba
+- [x] 3.4 `npm run lint` passes — f6a50ba
 
 #### Manual
 
-- [x] 3.5 Domain types expose expected columns (username, password_hash, avatar_id)
-- [x] 3.6 No import cycles introduced
+- [x] 3.5 Domain types expose expected columns (username, password_hash, avatar_id) — f6a50ba
+- [x] 3.6 No import cycles introduced — f6a50ba
