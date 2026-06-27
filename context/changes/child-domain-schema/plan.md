@@ -277,15 +277,15 @@ Negligible at MVP scale (medium user target, single practice set). The `(child_i
 
 #### Automated
 
-- [x] 2.1 `supabase/seed.sql` exists
-- [x] 2.2 `npx supabase db reset` completes without seed errors
-- [x] 2.3 Row counts: password_images=18, avatars=6, practice_sets=1, practice_problems 20–30
+- [x] 2.1 `supabase/seed.sql` exists — c303194
+- [x] 2.2 `npx supabase db reset` completes without seed errors — c303194
+- [x] 2.3 Row counts: password_images=18, avatars=6, practice_sets=1, practice_problems 20–30 — c303194
 
 #### Manual
 
-- [x] 2.4 Seeded rows have expected slugs and labels in Studio
-- [x] 2.5 No duplicate problem pairs in addition-up-to-10 set
-- [x] 2.6 All problems satisfy operand_a + operand_b <= 10
+- [x] 2.4 Seeded rows have expected slugs and labels in Studio — c303194
+- [x] 2.5 No duplicate problem pairs in addition-up-to-10 set — c303194
+- [x] 2.6 All problems satisfy operand_a + operand_b <= 10 — c303194
 
 ### Phase 3: TypeScript Types
 
