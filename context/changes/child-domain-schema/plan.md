@@ -263,15 +263,15 @@ Negligible at MVP scale (medium user target, single practice set). The `(child_i
 
 #### Automated
 
-- [x] 1.1 Migration file exists at `supabase/migrations/20260627120000_child_domain_schema.sql`
-- [x] 1.2 `npx supabase db reset` completes without SQL errors
-- [x] 1.3 All six tables visible in public schema
+- [x] 1.1 Migration file exists at `supabase/migrations/20260627120000_child_domain_schema.sql` — 4b21e98
+- [x] 1.2 `npx supabase db reset` completes without SQL errors — 4b21e98
+- [x] 1.3 All six tables visible in public schema — 4b21e98
 
 #### Manual
 
-- [x] 1.4 Supabase Studio shows RLS enabled on all six tables
-- [x] 1.5 Policy list matches contract for each table
-- [x] 1.6 `child_profiles` FK to `auth.users(id)` confirmed
+- [x] 1.4 Supabase Studio shows RLS enabled on all six tables — 4b21e98
+- [x] 1.5 Policy list matches contract for each table — 4b21e98
+- [x] 1.6 `child_profiles` FK to `auth.users(id)` confirmed — 4b21e98
 
 ### Phase 2: Seed Data
 
