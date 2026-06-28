@@ -7,7 +7,7 @@ export const usernameSchema = z
   .toLowerCase()
   .regex(/^[a-z0-9]{4,20}$/, "Pick a name with 4–20 letters and numbers only.");
 
-const slugSchema = z.string().trim().toLowerCase().min(1, "Pick one picture from each row.");
+const slugSchema = z.string().trim().toLowerCase().min(1, "Pick one picture from each row.").max(64);
 
 /** The three picture-password picks (validated against the catalog server-side). */
 export const picturePasswordSchema = z.object({

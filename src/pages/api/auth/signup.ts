@@ -2,7 +2,13 @@ import type { APIRoute } from "astro";
 import { createClient } from "@/lib/supabase";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { childSignUpSchema } from "@/lib/validators/child-auth";
-import { syntheticEmail, deriveInternalPassword, canonicalTriple, hashPicturePassword } from "@/lib/child-auth";
+import {
+  syntheticEmail,
+  deriveInternalPassword,
+  canonicalTriple,
+  hashPicturePassword,
+  isAuthPepperConfigured,
+} from "@/lib/child-auth";
 
 export const prerender = false;
 
@@ -29,7 +35,7 @@ export const POST: APIRoute = async (context) => {
 
   const supabase = createClient(context.request.headers, context.cookies);
   const admin = createAdminClient();
-  if (!supabase || !admin) {
+  if (!supabase || !admin || !isAuthPepperConfigured()) {
     return redirectError(context, "Sign up is not available right now.");
   }
 
@@ -38,6 +44,12 @@ export const POST: APIRoute = async (context) => {
     admin.from("avatars").select("id").eq("id", avatar_id).maybeSingle(),
     admin.from("password_images").select("slug, category").in("slug", [fruit_slug, animal_slug, food_slug]),
   ]);
+
+  // Treat query failures as transient — never let an errored read look like
+  // "avatar missing" or "username free" and fall through to account creation.
+  if (avatarRes.error || imagesRes.error) {
+    return redirectError(context, "We couldn't create your account. Try again.");
+  }
 
   if (!avatarRes.data) {
     return redirectError(context, "That avatar isn't available. Pick another.");
@@ -54,6 +66,9 @@ export const POST: APIRoute = async (context) => {
 
   // Username uniqueness (acceptable to reveal — usernames are public identifiers).
   const existing = await admin.from("child_profiles").select("id").eq("username", username).maybeSingle();
+  if (existing.error) {
+    return redirectError(context, "We couldn't create your account. Try again.");
+  }
   if (existing.data) {
     return redirectError(context, "That name is already taken. Pick another.");
   }
@@ -78,7 +93,15 @@ export const POST: APIRoute = async (context) => {
 
   if (profileError) {
     // Roll back the orphan auth user so the username is reusable on retry.
-    await admin.auth.admin.deleteUser(signUpData.user.id);
+    // Surface cleanup failures: a surviving orphan permanently blocks reuse of
+    // this username/synthetic email.
+    const { error: cleanupError } = await admin.auth.admin.deleteUser(signUpData.user.id);
+    if (cleanupError) {
+      console.error("Failed to clean up orphan auth user after profile insert error", {
+        userId: signUpData.user.id,
+        cleanupError,
+      });
+    }
     return redirectError(context, "We couldn't finish creating your account. Try again.");
   }
 

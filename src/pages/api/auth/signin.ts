@@ -7,6 +7,7 @@ import {
   canonicalTriple,
   syntheticEmail,
   deriveInternalPassword,
+  isAuthPepperConfigured,
 } from "@/lib/child-auth";
 
 export const prerender = false;
@@ -33,7 +34,7 @@ export const POST: APIRoute = async (context) => {
   const { username, fruit_slug, animal_slug, food_slug } = parsed.data;
 
   const supabase = createClient(context.request.headers, context.cookies);
-  if (!supabase) {
+  if (!supabase || !isAuthPepperConfigured()) {
     return redirectError(context, "Sign in is not available right now.");
   }
 

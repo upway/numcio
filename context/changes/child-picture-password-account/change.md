@@ -1,7 +1,7 @@
 ---
 change_id: child-picture-password-account
 title: Child picture password account
-status: implemented
+status: impl_reviewed
 created: 2026-06-28
 updated: 2026-06-28
 archived_at: null

@@ -5,6 +5,16 @@ import { createAdminClient } from "@/lib/supabase-admin";
 
 const BCRYPT_COST = 10;
 const SYNTHETIC_EMAIL_DOMAIN = "numcio.local";
+const MIN_PEPPER_LENGTH = 32;
+
+/**
+ * Whether AUTH_PEPPER is present and strong enough to key the internal-password
+ * derivation. Without it the dual-secret model collapses, so callers must
+ * refuse auth rather than degrade silently.
+ */
+export function isAuthPepperConfigured(): boolean {
+  return Boolean(AUTH_PEPPER && AUTH_PEPPER.length >= MIN_PEPPER_LENGTH);
+}
 
 /** Synthetic email used as the Supabase Auth identifier for a child username. */
 export function syntheticEmail(username: string): string {
@@ -33,8 +43,12 @@ export function verifyPicturePassword(triple: string, hash: string): Promise<boo
  * succeeds after the picture password is verified.
  */
 export function deriveInternalPassword(username: string): string {
-  const pepper = AUTH_PEPPER ?? "";
-  return createHmac("sha256", pepper).update(username.trim().toLowerCase()).digest("base64url");
+  if (!isAuthPepperConfigured()) {
+    // Fail closed: an empty/weak pepper makes the derived password guessable
+    // from the public username, bypassing the picture password entirely.
+    throw new Error("AUTH_PEPPER is unset or shorter than 32 characters.");
+  }
+  return createHmac("sha256", AUTH_PEPPER as string).update(username.trim().toLowerCase()).digest("base64url");
 }
 
 /**
