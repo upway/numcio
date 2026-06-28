@@ -473,8 +473,8 @@ Replace signin flow, add protected `/practice` stub, retire email auth artifacts
 
 #### Automated
 
-- [x] 3.1 `npm run lint` passes
-- [x] 3.2 `npm run build` passes
+- [x] 3.1 `npm run lint` passes — 88dcf34
+- [x] 3.2 `npm run build` passes — 88dcf34
 
 #### Manual
 
@@ -488,9 +488,9 @@ Replace signin flow, add protected `/practice` stub, retire email auth artifacts
 
 #### Automated
 
-- [ ] 4.1 No dangling imports from deleted files
-- [ ] 4.2 `npm run lint` passes
-- [ ] 4.3 `npm run build` passes
+- [x] 4.1 No dangling imports from deleted files
+- [x] 4.2 `npm run lint` passes
+- [x] 4.3 `npm run build` passes
 
 #### Manual
 
