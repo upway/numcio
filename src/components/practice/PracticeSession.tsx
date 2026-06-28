@@ -1,14 +1,15 @@
-import { useState } from "react";
 import { ProblemCard } from "@/components/practice/ProblemCard";
 import { AnswerInput } from "@/components/practice/AnswerInput";
-import { WRONG_FEEDBACK_MS, type AnswerFeedback } from "@/components/hooks/usePracticeSession";
+import type { AnswerFeedback } from "@/components/hooks/usePracticeSession";
 import type { PracticeProblemDTO } from "@/types";
 
 interface PracticeSessionProps {
   currentProblem: PracticeProblemDTO | null;
   score: number;
   consecutiveCorrect: number;
-  submitAnswer: (value: string) => "correct" | "wrong" | "ignored";
+  answerValue: string;
+  onAnswerChange: (value: string) => void;
+  onSubmitAnswer: () => void;
   feedback: AnswerFeedback;
   isActive: boolean;
 }
@@ -17,23 +18,12 @@ export function PracticeSession({
   currentProblem,
   score,
   consecutiveCorrect,
-  submitAnswer,
+  answerValue,
+  onAnswerChange,
+  onSubmitAnswer,
   feedback,
   isActive,
 }: PracticeSessionProps) {
-  const [inputValue, setInputValue] = useState("");
-
-  const handleSubmit = () => {
-    const result = submitAnswer(inputValue);
-    if (result === "correct") {
-      setInputValue("");
-    } else if (result === "wrong") {
-      window.setTimeout(() => {
-        setInputValue("");
-      }, WRONG_FEEDBACK_MS);
-    }
-  };
-
   if (!currentProblem) {
     return <p className="text-blue-100/70">Loading problems…</p>;
   }
@@ -50,9 +40,9 @@ export function PracticeSession({
       </div>
       <ProblemCard operandA={currentProblem.operand_a} operandB={currentProblem.operand_b} />
       <AnswerInput
-        value={inputValue}
-        onChange={setInputValue}
-        onSubmit={handleSubmit}
+        value={answerValue}
+        onChange={onAnswerChange}
+        onSubmit={onSubmitAnswer}
         disabled={!isActive || feedback !== null}
         feedback={feedback}
       />

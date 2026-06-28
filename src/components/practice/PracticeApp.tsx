@@ -1,8 +1,13 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { avatarImageUrl } from "@/lib/catalog-assets";
+import { SESSION_DURATION_SECONDS, STREAK_REWARD_THRESHOLD } from "@/lib/practice/constants";
 import { Button } from "@/components/ui/button";
 import { usePracticeSession } from "@/components/hooks/usePracticeSession";
+import { useSessionTimer } from "@/components/hooks/useSessionTimer";
 import { PracticeSession } from "@/components/practice/PracticeSession";
+import { RocketTimer } from "@/components/practice/RocketTimer";
+import { SessionSummary } from "@/components/practice/SessionSummary";
+import { StreakReward } from "@/components/practice/StreakReward";
 import type { LastSessionDTO, PracticeProblemDTO, PracticeSetDTO } from "@/types";
 
 type Phase = "picker" | "session" | "summary";
@@ -25,39 +30,152 @@ export default function PracticeApp({
   lastSession: _lastSession,
 }: PracticeAppProps) {
   const [phase, setPhase] = useState<Phase>("picker");
-  const sessionMetaRef = useRef<{ setId: string | null; startedAt: number | null }>({
-    setId: null,
-    startedAt: null,
-  });
+  const [sessionStartedAt, setSessionStartedAt] = useState<number | null>(null);
+  const [activeSetId, setActiveSetId] = useState<string | null>(null);
+  const [completedSession, setCompletedSession] = useState<LastSessionDTO | null>(null);
+  const [showReward, setShowReward] = useState(false);
+  const expiryHandledRef = useRef(false);
+  const rewardPendingRef = useRef(false);
 
   const session = usePracticeSession(problems);
 
-  const handleEndSession = () => {
-    session.endSession();
-    sessionMetaRef.current = { setId: null, startedAt: null };
-    setPhase("picker");
-  };
+  const timer = useSessionTimer(SESSION_DURATION_SECONDS, sessionStartedAt, phase === "session");
 
-  if (phase === "session") {
+  const persistAndSummarize = useCallback(async (setId: string, score: number, durationSeconds: number) => {
+    const safeDuration = Math.max(1, Math.min(durationSeconds, SESSION_DURATION_SECONDS));
+
+    try {
+      const res = await fetch("/api/practice/complete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          practice_set_id: setId,
+          score,
+          duration_seconds: safeDuration,
+        }),
+      });
+
+      if (res.ok) {
+        const data = (await res.json()) as { session: LastSessionDTO };
+        setCompletedSession(data.session);
+      } else {
+        setCompletedSession({
+          score,
+          duration_seconds: safeDuration,
+          completed_at: new Date().toISOString(),
+        });
+      }
+    } catch {
+      setCompletedSession({
+        score,
+        duration_seconds: safeDuration,
+        completed_at: new Date().toISOString(),
+      });
+    }
+  }, []);
+
+  const finishSession = useCallback(async () => {
+    if (expiryHandledRef.current) return;
+    expiryHandledRef.current = true;
+
+    const setId = activeSetId;
+    const score = session.score;
+    const durationSeconds = timer.elapsedSeconds;
+
+    session.endSession();
+    setShowReward(false);
+    rewardPendingRef.current = false;
+    setSessionStartedAt(null);
+
+    if (setId) {
+      await persistAndSummarize(setId, score, durationSeconds);
+    }
+
+    setPhase("summary");
+  }, [activeSetId, persistAndSummarize, session, timer.elapsedSeconds]);
+
+  const handleTimerExpire = useCallback(() => {
+    void finishSession();
+  }, [finishSession]);
+
+  useEffect(() => {
+    if (phase !== "session") return;
+    if (session.consecutiveCorrect < STREAK_REWARD_THRESHOLD) {
+      rewardPendingRef.current = false;
+      return;
+    }
+    if (session.consecutiveCorrect === STREAK_REWARD_THRESHOLD && !rewardPendingRef.current) {
+      rewardPendingRef.current = true;
+      setShowReward(true);
+    }
+  }, [phase, session.consecutiveCorrect]);
+
+  const { resetStreak } = session;
+
+  const handleRewardComplete = useCallback(() => {
+    setShowReward(false);
+    resetStreak();
+    rewardPendingRef.current = false;
+  }, [resetStreak]);
+
+  const startSet = useCallback(
+    (setId: string) => {
+      expiryHandledRef.current = false;
+      rewardPendingRef.current = false;
+      setShowReward(false);
+      setCompletedSession(null);
+      setActiveSetId(setId);
+      setSessionStartedAt(performance.now());
+      session.startSession();
+      setPhase("session");
+    },
+    [session],
+  );
+
+  const handlePlayAgain = useCallback(() => {
+    if (activeSetId) {
+      startSet(activeSetId);
+      return;
+    }
+    setPhase("picker");
+  }, [activeSetId, startSet]);
+
+  if (phase === "session" && sessionStartedAt !== null) {
     return (
-      <div>
-        <PracticeSession
-          currentProblem={session.currentProblem}
-          score={session.score}
-          consecutiveCorrect={session.consecutiveCorrect}
-          submitAnswer={session.submitAnswer}
-          feedback={session.feedback}
-          isActive={session.isActive}
-        />
-        <Button variant="outline" className="mt-8" onClick={handleEndSession}>
-          End session (dev)
-        </Button>
+      <div className="relative">
+        <div className="flex flex-col gap-8">
+          <RocketTimer
+            key={sessionStartedAt}
+            durationSeconds={SESSION_DURATION_SECONDS}
+            startedAt={sessionStartedAt}
+            onExpire={handleTimerExpire}
+          />
+          <PracticeSession
+            currentProblem={session.currentProblem}
+            score={session.score}
+            consecutiveCorrect={session.consecutiveCorrect}
+            answerValue={session.answerValue}
+            onAnswerChange={session.setAnswerValue}
+            onSubmitAnswer={() => {
+              session.submitAnswer(session.answerValue);
+            }}
+            feedback={session.feedback}
+            isActive={session.isActive && !timer.isExpired}
+          />
+        </div>
+        <StreakReward visible={showReward} onComplete={handleRewardComplete} />
       </div>
     );
   }
 
-  if (phase === "summary") {
-    return null;
+  if (phase === "summary" && completedSession) {
+    return (
+      <SessionSummary
+        score={completedSession.score}
+        durationSeconds={completedSession.duration_seconds}
+        onPlayAgain={handlePlayAgain}
+      />
+    );
   }
 
   return (
@@ -85,9 +203,7 @@ export default function PracticeApp({
             <Button
               size="lg"
               onClick={() => {
-                sessionMetaRef.current = { setId: set.id, startedAt: performance.now() };
-                session.startSession();
-                setPhase("session");
+                startSet(set.id);
               }}
             >
               Start

@@ -5,7 +5,6 @@ import type { PracticeProblemDTO } from "@/types";
 const WRONG_FEEDBACK_MS = 800;
 
 export type AnswerFeedback = "correct" | "wrong" | null;
-export type SubmitResult = "correct" | "wrong" | "ignored";
 
 export { WRONG_FEEDBACK_MS };
 
@@ -15,6 +14,7 @@ export function usePracticeSession(problems: PracticeProblemDTO[]) {
   const [score, setScore] = useState(0);
   const [consecutiveCorrect, setConsecutiveCorrect] = useState(0);
   const [feedback, setFeedback] = useState<AnswerFeedback>(null);
+  const [answerValue, setAnswerValue] = useState("");
   const [isActive, setIsActive] = useState(false);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -36,16 +36,23 @@ export function usePracticeSession(problems: PracticeProblemDTO[]) {
     setScore(0);
     setConsecutiveCorrect(0);
     setFeedback(null);
+    setAnswerValue("");
     setIsActive(true);
   }, [problems, clearFeedbackTimer]);
 
   const endSession = useCallback(() => {
     clearFeedbackTimer();
     setFeedback(null);
+    setAnswerValue("");
     setIsActive(false);
   }, [clearFeedbackTimer]);
 
+  const resetStreak = useCallback(() => {
+    setConsecutiveCorrect(0);
+  }, []);
+
   const advanceToNext = useCallback(() => {
+    setAnswerValue("");
     setIndex((currentIndex) => {
       const nextIndex = currentIndex + 1;
       if (nextIndex >= queue.length) {
@@ -57,8 +64,8 @@ export function usePracticeSession(problems: PracticeProblemDTO[]) {
   }, [queue.length, problems]);
 
   const submitAnswer = useCallback(
-    (value: string): SubmitResult => {
-      if (!isActive || feedback !== null || queue.length === 0) return "ignored";
+    (value: string) => {
+      if (!isActive || feedback !== null || queue.length === 0) return;
 
       const trimmed = value.trim();
       const parsed = Number.parseInt(trimmed, 10);
@@ -72,16 +79,16 @@ export function usePracticeSession(problems: PracticeProblemDTO[]) {
         setScore((s) => s + 1);
         setConsecutiveCorrect((s) => s + 1);
         advanceToNext();
-        return "correct";
+        return;
       }
 
       setConsecutiveCorrect(0);
       setFeedback("wrong");
       feedbackTimerRef.current = setTimeout(() => {
         setFeedback(null);
+        setAnswerValue("");
         feedbackTimerRef.current = null;
       }, WRONG_FEEDBACK_MS);
-      return "wrong";
     },
     [isActive, feedback, queue, index, advanceToNext],
   );
@@ -92,10 +99,13 @@ export function usePracticeSession(problems: PracticeProblemDTO[]) {
     currentProblem,
     score,
     consecutiveCorrect,
+    answerValue,
+    setAnswerValue,
     submitAnswer,
     feedback,
     isActive,
     startSession,
     endSession,
+    resetStreak,
   };
 }

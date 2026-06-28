@@ -363,30 +363,30 @@ No migrations. Assumes F-01 applied locally (`npx supabase db reset`) and S-01 a
 
 #### Automated
 
-- [x] 2.1 `npm run lint` passes
-- [x] 2.2 `npm run build` passes
+- [x] 2.1 `npm run lint` passes — 2d0d297
+- [x] 2.2 `npm run build` passes — 2d0d297
 
 #### Manual
 
-- [x] 2.3 Start session shows randomized problems
-- [x] 2.4 Correct answer advances and increments score
-- [x] 2.5 Wrong answer keeps problem, shows feedback, resets streak
-- [x] 2.6 No duplicate problems within a shuffle cycle
-- [x] 2.7 Answer input large and usable on tablet viewport
+- [x] 2.3 Start session shows randomized problems — 2d0d297
+- [x] 2.4 Correct answer advances and increments score — 2d0d297
+- [x] 2.5 Wrong answer keeps problem, shows feedback, resets streak — 2d0d297
+- [x] 2.6 No duplicate problems within a shuffle cycle — 2d0d297
+- [x] 2.7 Answer input large and usable on tablet viewport — 2d0d297
 
 ### Phase 3: Gamification & Summary
 
 #### Automated
 
-- [ ] 3.1 `npm run lint` passes
-- [ ] 3.2 `npm run build` passes
+- [x] 3.1 `npm run lint` passes
+- [x] 3.2 `npm run build` passes
 
 #### Manual
 
-- [ ] 3.3 Rocket visual progresses with no numeric clock
-- [ ] 3.4 Reward animation on 3 consecutive correct
-- [ ] 3.5 Wrong answer resets streak before next reward
-- [ ] 3.6 Timer expiry saves session and shows summary
-- [ ] 3.7 Play again starts fresh session
-- [ ] 3.8 Full US-01 flow end-to-end
-- [ ] 3.9 `practice_sessions` row in Supabase Studio after completion
+- [x] 3.3 Rocket visual progresses with no numeric clock
+- [x] 3.4 Reward animation on 3 consecutive correct
+- [x] 3.5 Wrong answer resets streak before next reward
+- [x] 3.6 Timer expiry saves session and shows summary
+- [x] 3.7 Play again starts fresh session
+- [x] 3.8 Full US-01 flow end-to-end
+- [x] 3.9 `practice_sessions` row in Supabase Studio after completion

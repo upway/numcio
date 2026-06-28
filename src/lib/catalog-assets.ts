@@ -7,3 +7,8 @@ export function passwordImageUrl(slug: string): string {
 export function avatarImageUrl(slug: string): string {
   return `/catalog/avatars/${slug}.svg`;
 }
+
+/** Public URL for the rocket timer visual. */
+export function rocketImageUrl(): string {
+  return "/catalog/avatars/rocket.svg";
+}
