@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { avatarImageUrl } from "@/lib/catalog-assets";
 import { Button } from "@/components/ui/button";
+import { usePracticeSession } from "@/components/hooks/usePracticeSession";
+import { PracticeSession } from "@/components/practice/PracticeSession";
 import type { LastSessionDTO, PracticeProblemDTO, PracticeSetDTO } from "@/types";
 
 type Phase = "picker" | "session" | "summary";
@@ -19,23 +21,36 @@ export default function PracticeApp({
   avatarSlug,
   avatarLabel,
   practiceSets,
-  problems: _problems,
+  problems,
   lastSession: _lastSession,
 }: PracticeAppProps) {
   const [phase, setPhase] = useState<Phase>("picker");
+  const sessionMetaRef = useRef<{ setId: string | null; startedAt: number | null }>({
+    setId: null,
+    startedAt: null,
+  });
+
+  const session = usePracticeSession(problems);
+
+  const handleEndSession = () => {
+    session.endSession();
+    sessionMetaRef.current = { setId: null, startedAt: null };
+    setPhase("picker");
+  };
 
   if (phase === "session") {
     return (
-      <div className="text-center text-blue-100/70">
-        <p className="text-lg">Practice session starting…</p>
-        <Button
-          variant="outline"
-          className="mt-4"
-          onClick={() => {
-            setPhase("picker");
-          }}
-        >
-          Back
+      <div>
+        <PracticeSession
+          currentProblem={session.currentProblem}
+          score={session.score}
+          consecutiveCorrect={session.consecutiveCorrect}
+          submitAnswer={session.submitAnswer}
+          feedback={session.feedback}
+          isActive={session.isActive}
+        />
+        <Button variant="outline" className="mt-8" onClick={handleEndSession}>
+          End session (dev)
         </Button>
       </div>
     );
@@ -70,6 +85,8 @@ export default function PracticeApp({
             <Button
               size="lg"
               onClick={() => {
+                sessionMetaRef.current = { setId: set.id, startedAt: performance.now() };
+                session.startSession();
                 setPhase("session");
               }}
             >

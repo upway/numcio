@@ -348,31 +348,31 @@ No migrations. Assumes F-01 applied locally (`npx supabase db reset`) and S-01 a
 
 #### Automated
 
-- [x] 1.1 `src/lib/practice/constants.ts` and `shuffle.ts` exist
-- [x] 1.2 `src/pages/api/practice/complete.ts` exists with `prerender = false`
-- [x] 1.3 `npm run lint` passes
-- [x] 1.4 `npm run build` passes
+- [x] 1.1 `src/lib/practice/constants.ts` and `shuffle.ts` exist — 0dd7348
+- [x] 1.2 `src/pages/api/practice/complete.ts` exists with `prerender = false` — 0dd7348
+- [x] 1.3 `npm run lint` passes — 0dd7348
+- [x] 1.4 `npm run build` passes — 0dd7348
 
 #### Manual
 
-- [x] 1.5 Logged-in child sees addition-up-to-10 set card (not "coming soon")
-- [x] 1.6 Unauthenticated `/practice` redirects to sign-in
-- [x] 1.7 Unauthenticated POST to `/api/practice/complete` returns 401
+- [x] 1.5 Logged-in child sees addition-up-to-10 set card (not "coming soon") — 0dd7348
+- [x] 1.6 Unauthenticated `/practice` redirects to sign-in — 0dd7348
+- [x] 1.7 Unauthenticated POST to `/api/practice/complete` returns 401 — 0dd7348
 
 ### Phase 2: Practice Session Core
 
 #### Automated
 
-- [ ] 2.1 `npm run lint` passes
-- [ ] 2.2 `npm run build` passes
+- [x] 2.1 `npm run lint` passes
+- [x] 2.2 `npm run build` passes
 
 #### Manual
 
-- [ ] 2.3 Start session shows randomized problems
-- [ ] 2.4 Correct answer advances and increments score
-- [ ] 2.5 Wrong answer keeps problem, shows feedback, resets streak
-- [ ] 2.6 No duplicate problems within a shuffle cycle
-- [ ] 2.7 Answer input large and usable on tablet viewport
+- [x] 2.3 Start session shows randomized problems
+- [x] 2.4 Correct answer advances and increments score
+- [x] 2.5 Wrong answer keeps problem, shows feedback, resets streak
+- [x] 2.6 No duplicate problems within a shuffle cycle
+- [x] 2.7 Answer input large and usable on tablet viewport
 
 ### Phase 3: Gamification & Summary
 
