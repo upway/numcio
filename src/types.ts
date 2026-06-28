@@ -11,3 +11,21 @@ export type PracticeProblem = Tables<"practice_problems">;
 
 export type PracticeSession = Tables<"practice_sessions">;
 export type PracticeSessionInsert = TablesInsert<"practice_sessions">;
+
+export interface PracticeProblemDTO {
+  id: string;
+  operand_a: number;
+  operand_b: number;
+}
+
+export interface PracticeSetDTO {
+  id: string;
+  slug: string;
+  title: string;
+}
+
+export interface LastSessionDTO {
+  score: number;
+  duration_seconds: number;
+  completed_at: string;
+}

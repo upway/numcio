@@ -1,8 +1,10 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import Topbar from "@/components/Topbar.astro";
+import PracticeApp from "@/components/practice/PracticeApp";
 import { createClient } from "@/lib/supabase";
-import { avatarImageUrl } from "@/lib/catalog-assets";
+import { PRACTICE_SET_SLUG } from "@/lib/practice/constants";
+import type { LastSessionDTO, PracticeProblemDTO, PracticeSetDTO } from "@/types";
 
 const { user } = Astro.locals;
 const supabase = createClient(Astro.request.headers, Astro.cookies);
@@ -10,6 +12,9 @@ const supabase = createClient(Astro.request.headers, Astro.cookies);
 let username = "";
 let avatarSlug: string | null = null;
 let avatarLabel = "";
+let practiceSets: PracticeSetDTO[] = [];
+let problems: PracticeProblemDTO[] = [];
+let lastSession: LastSessionDTO | null = null;
 
 if (supabase && user) {
   const { data: profile } = await supabase
@@ -27,6 +32,27 @@ if (supabase && user) {
     avatarSlug = avatar?.slug ?? null;
     avatarLabel = avatar?.label ?? "";
   }
+
+  const { data: sets } = await supabase.from("practice_sets").select("id, slug, title");
+  practiceSets = sets ?? [];
+
+  const targetSet = practiceSets.find((s) => s.slug === PRACTICE_SET_SLUG);
+  if (targetSet) {
+    const { data: problemRows } = await supabase
+      .from("practice_problems")
+      .select("id, operand_a, operand_b")
+      .eq("practice_set_id", targetSet.id);
+    problems = problemRows ?? [];
+  }
+
+  const { data: sessionRow } = await supabase
+    .from("practice_sessions")
+    .select("score, duration_seconds, completed_at")
+    .eq("child_id", user.id)
+    .order("completed_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  lastSession = sessionRow;
 }
 ---
 
@@ -35,21 +61,15 @@ if (supabase && user) {
     <div class="mx-auto max-w-3xl">
       <Topbar />
       <div class="rounded-2xl border border-white/10 bg-white/10 p-8 text-center text-white backdrop-blur-xl">
-        {
-          avatarSlug && (
-            <img
-              src={avatarImageUrl(avatarSlug)}
-              alt={avatarLabel}
-              width={96}
-              height={96}
-              class="mx-auto mb-4 size-24"
-            />
-          )
-        }
-        <h1 class="mb-2 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-3xl font-bold text-transparent">
-          Hi, {username}!
-        </h1>
-        <p class="text-blue-100/70">Pick a practice set — coming soon!</p>
+        <PracticeApp
+          client:load
+          username={username}
+          avatarSlug={avatarSlug}
+          avatarLabel={avatarLabel}
+          practiceSets={practiceSets}
+          problems={problems}
+          lastSession={lastSession}
+        />
       </div>
     </div>
   </div>
