@@ -378,15 +378,15 @@ No migrations. Assumes F-01 applied locally (`npx supabase db reset`) and S-01 a
 
 #### Automated
 
-- [x] 3.1 `npm run lint` passes
-- [x] 3.2 `npm run build` passes
+- [x] 3.1 `npm run lint` passes — 8492cc4
+- [x] 3.2 `npm run build` passes — 8492cc4
 
 #### Manual
 
-- [x] 3.3 Rocket visual progresses with no numeric clock
-- [x] 3.4 Reward animation on 3 consecutive correct
-- [x] 3.5 Wrong answer resets streak before next reward
-- [x] 3.6 Timer expiry saves session and shows summary
-- [x] 3.7 Play again starts fresh session
-- [x] 3.8 Full US-01 flow end-to-end
-- [x] 3.9 `practice_sessions` row in Supabase Studio after completion
+- [x] 3.3 Rocket visual progresses with no numeric clock — 8492cc4
+- [x] 3.4 Reward animation on 3 consecutive correct — 8492cc4
+- [x] 3.5 Wrong answer resets streak before next reward — 8492cc4
+- [x] 3.6 Timer expiry saves session and shows summary — 8492cc4
+- [x] 3.7 Play again starts fresh session — 8492cc4
+- [x] 3.8 Full US-01 flow end-to-end — 8492cc4
+- [x] 3.9 `practice_sessions` row in Supabase Studio after completion — 8492cc4
