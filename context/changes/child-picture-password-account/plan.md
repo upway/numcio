@@ -460,9 +460,9 @@ Replace signin flow, add protected `/practice` stub, retire email auth artifacts
 
 #### Automated
 
-- [x] 2.1 All 24 SVG files exist at expected paths
-- [x] 2.2 `npm run lint` passes
-- [x] 2.3 `npm run build` passes
+- [x] 2.1 All 24 SVG files exist at expected paths — f19d492
+- [x] 2.2 `npm run lint` passes — f19d492
+- [x] 2.3 `npm run build` passes — f19d492
 
 #### Manual
 
@@ -473,8 +473,8 @@ Replace signin flow, add protected `/practice` stub, retire email auth artifacts
 
 #### Automated
 
-- [ ] 3.1 `npm run lint` passes
-- [ ] 3.2 `npm run build` passes
+- [x] 3.1 `npm run lint` passes
+- [x] 3.2 `npm run build` passes
 
 #### Manual
 

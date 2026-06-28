@@ -1,0 +1,38 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import ChildSignUpForm from "@/components/auth/ChildSignUpForm";
+import { createClient } from "@/lib/supabase";
+
+const error = Astro.url.searchParams.get("error");
+
+const supabase = createClient(Astro.request.headers, Astro.cookies);
+
+let passwordImages: { id: number; slug: string; label: string; category: string }[] = [];
+let avatars: { id: number; slug: string; label: string }[] = [];
+
+if (supabase) {
+  const [imagesRes, avatarsRes] = await Promise.all([
+    supabase.from("password_images").select("id, slug, label, category").order("category").order("slug"),
+    supabase.from("avatars").select("id, slug, label").order("slug"),
+  ]);
+  passwordImages = imagesRes.data ?? [];
+  avatars = avatarsRes.data ?? [];
+}
+---
+
+<Layout title="Sign up">
+  <div class="bg-cosmic flex min-h-screen items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl border border-white/10 bg-white/10 p-8 text-white backdrop-blur-xl">
+      <h1
+        class="mb-2 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-center text-2xl font-bold text-transparent"
+      >
+        Pick your secret pictures!
+      </h1>
+      <p class="mb-6 text-center text-sm text-blue-100/60">Choose a name, one picture from each row, and an avatar.</p>
+      <ChildSignUpForm serverError={error} passwordImages={passwordImages} avatars={avatars} client:load />
+      <p class="mt-4 text-center text-sm text-blue-100/60">
+        Already have an account? <a href="/auth/signin" class="text-purple-300 hover:underline">Sign in</a>
+      </p>
+    </div>
+  </div>
+</Layout>

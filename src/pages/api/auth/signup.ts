@@ -1,0 +1,86 @@
+import type { APIRoute } from "astro";
+import { createClient } from "@/lib/supabase";
+import { createAdminClient } from "@/lib/supabase-admin";
+import { childSignUpSchema } from "@/lib/validators/child-auth";
+import { syntheticEmail, deriveInternalPassword, canonicalTriple, hashPicturePassword } from "@/lib/child-auth";
+
+export const prerender = false;
+
+function redirectError(context: Parameters<APIRoute>[0], message: string) {
+  return context.redirect(`/auth/signup?error=${encodeURIComponent(message)}`);
+}
+
+export const POST: APIRoute = async (context) => {
+  const form = await context.request.formData();
+  const parsed = childSignUpSchema.safeParse({
+    username: form.get("username"),
+    fruit_slug: form.get("fruit_slug"),
+    animal_slug: form.get("animal_slug"),
+    food_slug: form.get("food_slug"),
+    avatar_id: form.get("avatar_id"),
+  });
+
+  if (!parsed.success) {
+    const message = parsed.error.issues[0]?.message ?? "Please check your picks and try again.";
+    return redirectError(context, message);
+  }
+
+  const { username, fruit_slug, animal_slug, food_slug, avatar_id } = parsed.data;
+
+  const supabase = createClient(context.request.headers, context.cookies);
+  const admin = createAdminClient();
+  if (!supabase || !admin) {
+    return redirectError(context, "Sign up is not available right now.");
+  }
+
+  // Validate avatar and picture slugs against the catalog (reject tampered input).
+  const [avatarRes, imagesRes] = await Promise.all([
+    admin.from("avatars").select("id").eq("id", avatar_id).maybeSingle(),
+    admin.from("password_images").select("slug, category").in("slug", [fruit_slug, animal_slug, food_slug]),
+  ]);
+
+  if (!avatarRes.data) {
+    return redirectError(context, "That avatar isn't available. Pick another.");
+  }
+
+  const images = imagesRes.data ?? [];
+  const matches =
+    images.some((i) => i.slug === fruit_slug && i.category === "fruit") &&
+    images.some((i) => i.slug === animal_slug && i.category === "animal") &&
+    images.some((i) => i.slug === food_slug && i.category === "food");
+  if (!matches) {
+    return redirectError(context, "Those pictures aren't valid. Try again.");
+  }
+
+  // Username uniqueness (acceptable to reveal — usernames are public identifiers).
+  const existing = await admin.from("child_profiles").select("id").eq("username", username).maybeSingle();
+  if (existing.data) {
+    return redirectError(context, "That name is already taken. Pick another.");
+  }
+
+  const passwordHash = await hashPicturePassword(canonicalTriple(fruit_slug, animal_slug, food_slug));
+
+  const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+    email: syntheticEmail(username),
+    password: deriveInternalPassword(username),
+  });
+
+  if (signUpError || !signUpData.user) {
+    return redirectError(context, "We couldn't create your account. Try again.");
+  }
+
+  const { error: profileError } = await supabase.from("child_profiles").insert({
+    id: signUpData.user.id,
+    username,
+    password_hash: passwordHash,
+    avatar_id,
+  });
+
+  if (profileError) {
+    // Roll back the orphan auth user so the username is reusable on retry.
+    await admin.auth.admin.deleteUser(signUpData.user.id);
+    return redirectError(context, "We couldn't finish creating your account. Try again.");
+  }
+
+  return context.redirect("/practice");
+};
