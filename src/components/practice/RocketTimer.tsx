@@ -1,47 +1,12 @@
-import { useEffect, useRef, useState } from "react";
 import { rocketImageUrl } from "@/lib/catalog-assets";
 
 interface RocketTimerProps {
   durationSeconds: number;
-  startedAt: number;
-  onExpire: () => void;
+  elapsedSeconds: number;
 }
 
-export function RocketTimer({ durationSeconds, startedAt, onExpire }: RocketTimerProps) {
-  const [progress, setProgress] = useState(0);
-  const expiredRef = useRef(false);
-  const onExpireRef = useRef(onExpire);
-
-  useEffect(() => {
-    onExpireRef.current = onExpire;
-  }, [onExpire]);
-
-  useEffect(() => {
-    expiredRef.current = false;
-
-    let raf = 0;
-    const tick = () => {
-      const elapsed = (performance.now() - startedAt) / 1000;
-      const nextProgress = Math.min(1, elapsed / durationSeconds);
-      setProgress(nextProgress);
-
-      if (nextProgress >= 1) {
-        if (!expiredRef.current) {
-          expiredRef.current = true;
-          onExpireRef.current();
-        }
-        return;
-      }
-
-      raf = requestAnimationFrame(tick);
-    };
-
-    raf = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(raf);
-    };
-  }, [durationSeconds, startedAt]);
-
+export function RocketTimer({ durationSeconds, elapsedSeconds }: RocketTimerProps) {
+  const progress = Math.min(1, elapsedSeconds / durationSeconds);
   const rocketLeft = `calc(${progress * 100}% - ${progress * 3}rem)`;
 
   return (

@@ -18,31 +18,26 @@ interface PracticeAppProps {
   avatarLabel: string;
   practiceSets: PracticeSetDTO[];
   problems: PracticeProblemDTO[];
-  lastSession: LastSessionDTO | null;
 }
 
-export default function PracticeApp({
-  username,
-  avatarSlug,
-  avatarLabel,
-  practiceSets,
-  problems,
-  lastSession: _lastSession,
-}: PracticeAppProps) {
+export default function PracticeApp({ username, avatarSlug, avatarLabel, practiceSets, problems }: PracticeAppProps) {
   const [phase, setPhase] = useState<Phase>("picker");
   const [sessionStartedAt, setSessionStartedAt] = useState<number | null>(null);
   const [activeSetId, setActiveSetId] = useState<string | null>(null);
   const [completedSession, setCompletedSession] = useState<LastSessionDTO | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [showReward, setShowReward] = useState(false);
   const expiryHandledRef = useRef(false);
   const rewardPendingRef = useRef(false);
+  const pendingSaveRef = useRef<{ setId: string; score: number; durationSeconds: number } | null>(null);
 
   const session = usePracticeSession(problems);
+  const finishSessionRef = useRef<(() => Promise<void>) | null>(null);
 
-  const timer = useSessionTimer(SESSION_DURATION_SECONDS, sessionStartedAt, phase === "session");
-
-  const persistAndSummarize = useCallback(async (setId: string, score: number, durationSeconds: number) => {
+  const persistSession = useCallback(async (setId: string, score: number, durationSeconds: number) => {
     const safeDuration = Math.max(1, Math.min(durationSeconds, SESSION_DURATION_SECONDS));
+    pendingSaveRef.current = { setId, score, durationSeconds: safeDuration };
 
     try {
       const res = await fetch("/api/practice/complete", {
@@ -58,21 +53,31 @@ export default function PracticeApp({
       if (res.ok) {
         const data = (await res.json()) as { session: LastSessionDTO };
         setCompletedSession(data.session);
-      } else {
-        setCompletedSession({
-          score,
-          duration_seconds: safeDuration,
-          completed_at: new Date().toISOString(),
-        });
+        setSaveFailed(false);
+        pendingSaveRef.current = null;
+        return true;
       }
     } catch {
-      setCompletedSession({
-        score,
-        duration_seconds: safeDuration,
-        completed_at: new Date().toISOString(),
-      });
+      // fall through to failed state
     }
+
+    setCompletedSession({
+      score,
+      duration_seconds: safeDuration,
+      completed_at: new Date().toISOString(),
+    });
+    setSaveFailed(true);
+    return false;
   }, []);
+
+  const handleRetrySave = useCallback(async () => {
+    const pending = pendingSaveRef.current;
+    if (!pending || isSaving) return;
+
+    setIsSaving(true);
+    await persistSession(pending.setId, pending.score, pending.durationSeconds);
+    setIsSaving(false);
+  }, [isSaving, persistSession]);
 
   const finishSession = useCallback(async () => {
     if (expiryHandledRef.current) return;
@@ -80,7 +85,9 @@ export default function PracticeApp({
 
     const setId = activeSetId;
     const score = session.score;
-    const durationSeconds = timer.elapsedSeconds;
+    const durationSeconds = sessionStartedAt
+      ? Math.max(1, Math.min(SESSION_DURATION_SECONDS, Math.floor((performance.now() - sessionStartedAt) / 1000)))
+      : SESSION_DURATION_SECONDS;
 
     session.endSession();
     setShowReward(false);
@@ -88,15 +95,19 @@ export default function PracticeApp({
     setSessionStartedAt(null);
 
     if (setId) {
-      await persistAndSummarize(setId, score, durationSeconds);
+      await persistSession(setId, score, durationSeconds);
     }
 
     setPhase("summary");
-  }, [activeSetId, persistAndSummarize, session, timer.elapsedSeconds]);
+  }, [activeSetId, persistSession, session, sessionStartedAt]);
 
-  const handleTimerExpire = useCallback(() => {
-    void finishSession();
+  useEffect(() => {
+    finishSessionRef.current = finishSession;
   }, [finishSession]);
+
+  const timer = useSessionTimer(SESSION_DURATION_SECONDS, sessionStartedAt, phase === "session", () => {
+    void finishSessionRef.current?.();
+  });
 
   useEffect(() => {
     if (phase !== "session") return;
@@ -120,16 +131,19 @@ export default function PracticeApp({
 
   const startSet = useCallback(
     (setId: string) => {
+      if (problems.length === 0) return;
       expiryHandledRef.current = false;
       rewardPendingRef.current = false;
       setShowReward(false);
       setCompletedSession(null);
+      setSaveFailed(false);
+      pendingSaveRef.current = null;
       setActiveSetId(setId);
       setSessionStartedAt(performance.now());
       session.startSession();
       setPhase("session");
     },
-    [session],
+    [session, problems.length],
   );
 
   const handlePlayAgain = useCallback(() => {
@@ -144,12 +158,7 @@ export default function PracticeApp({
     return (
       <div className="relative">
         <div className="flex flex-col gap-8">
-          <RocketTimer
-            key={sessionStartedAt}
-            durationSeconds={SESSION_DURATION_SECONDS}
-            startedAt={sessionStartedAt}
-            onExpire={handleTimerExpire}
-          />
+          <RocketTimer durationSeconds={SESSION_DURATION_SECONDS} elapsedSeconds={timer.elapsedSeconds} />
           <PracticeSession
             currentProblem={session.currentProblem}
             score={session.score}
@@ -161,6 +170,7 @@ export default function PracticeApp({
             }}
             feedback={session.feedback}
             isActive={session.isActive && !timer.isExpired}
+            hasProblems={problems.length > 0}
           />
         </div>
         <StreakReward visible={showReward} onComplete={handleRewardComplete} />
@@ -174,6 +184,11 @@ export default function PracticeApp({
         score={completedSession.score}
         durationSeconds={completedSession.duration_seconds}
         onPlayAgain={handlePlayAgain}
+        saveFailed={saveFailed}
+        onRetrySave={() => {
+          void handleRetrySave();
+        }}
+        isSaving={isSaving}
       />
     );
   }
@@ -202,6 +217,7 @@ export default function PracticeApp({
             <span className="text-lg font-medium text-white">{set.title}</span>
             <Button
               size="lg"
+              disabled={problems.length === 0}
               onClick={() => {
                 startSet(set.id);
               }}
@@ -210,7 +226,13 @@ export default function PracticeApp({
             </Button>
           </div>
         ))}
-        {practiceSets.length === 0 && <p className="text-blue-100/50">No practice sets available yet.</p>}
+        {practiceSets.length === 0 && (
+          <p className="text-blue-100/50">
+            {problems.length === 0
+              ? "No problems available for this practice set yet."
+              : "No practice sets available yet."}
+          </p>
+        )}
       </div>
     </>
   );

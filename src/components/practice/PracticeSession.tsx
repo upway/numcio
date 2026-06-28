@@ -12,6 +12,7 @@ interface PracticeSessionProps {
   onSubmitAnswer: () => void;
   feedback: AnswerFeedback;
   isActive: boolean;
+  hasProblems: boolean;
 }
 
 export function PracticeSession({
@@ -23,9 +24,14 @@ export function PracticeSession({
   onSubmitAnswer,
   feedback,
   isActive,
+  hasProblems,
 }: PracticeSessionProps) {
   if (!currentProblem) {
-    return <p className="text-blue-100/70">Loading problems…</p>;
+    return (
+      <p className="text-blue-100/70">
+        {hasProblems ? "Loading problems…" : "No problems available for this practice set."}
+      </p>
+    );
   }
 
   return (

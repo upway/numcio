@@ -4,6 +4,9 @@ interface SessionSummaryProps {
   score: number;
   durationSeconds: number;
   onPlayAgain: () => void;
+  saveFailed?: boolean;
+  onRetrySave?: () => void;
+  isSaving?: boolean;
 }
 
 function formatDuration(seconds: number): string {
@@ -14,9 +17,26 @@ function formatDuration(seconds: number): string {
   return `${mins} min ${secs} sec`;
 }
 
-export function SessionSummary({ score, durationSeconds, onPlayAgain }: SessionSummaryProps) {
+export function SessionSummary({
+  score,
+  durationSeconds,
+  onPlayAgain,
+  saveFailed = false,
+  onRetrySave,
+  isSaving = false,
+}: SessionSummaryProps) {
   return (
     <div className="flex flex-col items-center gap-8 text-center">
+      {saveFailed && (
+        <div className="w-full rounded-xl border border-amber-400/50 bg-amber-500/20 px-4 py-3 text-amber-100">
+          <p className="mb-3 text-sm">We couldn&apos;t save your score. Your results are shown below.</p>
+          {onRetrySave && (
+            <Button variant="outline" size="sm" disabled={isSaving} onClick={onRetrySave}>
+              {isSaving ? "Saving…" : "Try again"}
+            </Button>
+          )}
+        </div>
+      )}
       <h2 className="bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-3xl font-bold text-transparent">
         Session complete!
       </h2>

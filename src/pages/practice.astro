@@ -4,7 +4,7 @@ import Topbar from "@/components/Topbar.astro";
 import PracticeApp from "@/components/practice/PracticeApp";
 import { createClient } from "@/lib/supabase";
 import { PRACTICE_SET_SLUG } from "@/lib/practice/constants";
-import type { LastSessionDTO, PracticeProblemDTO, PracticeSetDTO } from "@/types";
+import type { PracticeProblemDTO, PracticeSetDTO } from "@/types";
 
 const { user } = Astro.locals;
 const supabase = createClient(Astro.request.headers, Astro.cookies);
@@ -14,7 +14,6 @@ let avatarSlug: string | null = null;
 let avatarLabel = "";
 let practiceSets: PracticeSetDTO[] = [];
 let problems: PracticeProblemDTO[] = [];
-let lastSession: LastSessionDTO | null = null;
 
 if (supabase && user) {
   const { data: profile } = await supabase
@@ -34,25 +33,16 @@ if (supabase && user) {
   }
 
   const { data: sets } = await supabase.from("practice_sets").select("id, slug, title");
-  practiceSets = sets ?? [];
+  const targetSet = (sets ?? []).find((s) => s.slug === PRACTICE_SET_SLUG);
 
-  const targetSet = practiceSets.find((s) => s.slug === PRACTICE_SET_SLUG);
   if (targetSet) {
     const { data: problemRows } = await supabase
       .from("practice_problems")
       .select("id, operand_a, operand_b")
       .eq("practice_set_id", targetSet.id);
     problems = problemRows ?? [];
+    practiceSets = problems.length > 0 ? [targetSet] : [];
   }
-
-  const { data: sessionRow } = await supabase
-    .from("practice_sessions")
-    .select("score, duration_seconds, completed_at")
-    .eq("child_id", user.id)
-    .order("completed_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  lastSession = sessionRow;
 }
 ---
 
@@ -68,7 +58,6 @@ if (supabase && user) {
           avatarLabel={avatarLabel}
           practiceSets={practiceSets}
           problems={problems}
-          lastSession={lastSession}
         />
       </div>
     </div>
