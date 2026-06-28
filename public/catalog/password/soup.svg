@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Soup">
+  <path d="M28 10c0 4-4 4-4 8M36 10c0 4-4 4-4 8" fill="none" stroke="#b0bec5" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M8 30h48a24 22 0 0 1-48 0z" fill="#eceff1"/>
+  <path d="M12 32h40a20 18 0 0 1-40 0z" fill="#ff8a65"/>
+  <circle cx="24" cy="38" r="3" fill="#ffab91"/>
+  <circle cx="36" cy="42" r="3" fill="#43a047"/>
+  <circle cx="40" cy="36" r="2.5" fill="#ffe0b2"/>
+  <rect x="4" y="28" width="56" height="5" rx="2.5" fill="#cfd8dc"/>
+</svg>

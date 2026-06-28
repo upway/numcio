@@ -447,22 +447,22 @@ Replace signin flow, add protected `/practice` stub, retire email auth artifacts
 
 #### Automated
 
-- [x] 1.1 `npm install` succeeds with bcryptjs and zod
-- [x] 1.2 `npm run lint` passes
-- [x] 1.3 `npm run build` passes
+- [x] 1.1 `npm install` succeeds with bcryptjs and zod — 5520397
+- [x] 1.2 `npm run lint` passes — 5520397
+- [x] 1.3 `npm run build` passes — 5520397
 
 #### Manual
 
-- [x] 1.4 Hash/verify round-trip works locally
-- [x] 1.5 `createAdminClient()` connects with local service role key
+- [x] 1.4 Hash/verify round-trip works locally — 5520397
+- [x] 1.5 `createAdminClient()` connects with local service role key — 5520397
 
 ### Phase 2: Catalog Assets
 
 #### Automated
 
-- [ ] 2.1 All 24 SVG files exist at expected paths
-- [ ] 2.2 `npm run lint` passes
-- [ ] 2.3 `npm run build` passes
+- [x] 2.1 All 24 SVG files exist at expected paths
+- [x] 2.2 `npm run lint` passes
+- [x] 2.3 `npm run build` passes
 
 #### Manual
 

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Rocket">
+  <path d="M32 4c8 6 12 16 12 28v8H20v-8C20 20 24 10 32 4z" fill="#eceff1"/>
+  <path d="M32 4c-8 6-12 16-12 28v8h6v-8c0-12 3-22 6-28z" fill="#cfd8dc"/>
+  <circle cx="32" cy="24" r="6" fill="#42a5f5"/>
+  <circle cx="32" cy="24" r="3" fill="#1565c0"/>
+  <path d="M20 36l-10 10 10 0z" fill="#ef5350"/>
+  <path d="M44 36l10 10-10 0z" fill="#ef5350"/>
+  <path d="M26 44h12l-4 12h-4z" fill="#fb8c00"/>
+  <path d="M29 44h6l-2 14h-2z" fill="#ffca28"/>
+</svg>

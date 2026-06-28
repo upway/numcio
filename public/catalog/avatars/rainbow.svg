@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Rainbow">
+  <g fill="none" stroke-width="5">
+    <path d="M6 48a26 26 0 0 1 52 0" stroke="#ef5350"/>
+    <path d="M11 48a21 21 0 0 1 42 0" stroke="#ffa726"/>
+    <path d="M16 48a16 16 0 0 1 32 0" stroke="#ffee58"/>
+    <path d="M21 48a11 11 0 0 1 22 0" stroke="#66bb6a"/>
+    <path d="M26 48a6 6 0 0 1 12 0" stroke="#42a5f5"/>
+  </g>
+  <circle cx="10" cy="50" r="6" fill="#eceff1"/>
+  <circle cx="54" cy="50" r="6" fill="#eceff1"/>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Robot">
+  <rect x="30" y="6" width="4" height="8" rx="2" fill="#90a4ae"/>
+  <circle cx="32" cy="6" r="3" fill="#ef5350"/>
+  <rect x="12" y="16" width="40" height="34" rx="8" fill="#90a4ae"/>
+  <rect x="18" y="24" width="28" height="14" rx="4" fill="#263238"/>
+  <circle cx="26" cy="31" r="3.5" fill="#4fc3f7"/>
+  <circle cx="38" cy="31" r="3.5" fill="#4fc3f7"/>
+  <rect x="24" y="42" width="16" height="3" rx="1.5" fill="#546e7a"/>
+  <rect x="20" y="52" width="10" height="8" rx="2" fill="#78909c"/>
+  <rect x="34" y="52" width="10" height="8" rx="2" fill="#78909c"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Lion">
+  <g fill="#ef6c00">
+    <circle cx="32" cy="8" r="6"/><circle cx="50" cy="14" r="6"/><circle cx="56" cy="32" r="6"/>
+    <circle cx="50" cy="50" r="6"/><circle cx="32" cy="56" r="6"/><circle cx="14" cy="50" r="6"/>
+    <circle cx="8" cy="32" r="6"/><circle cx="14" cy="14" r="6"/>
+  </g>
+  <circle cx="32" cy="32" r="20" fill="#ffb74d"/>
+  <circle cx="25" cy="30" r="3" fill="#3e2723"/>
+  <circle cx="39" cy="30" r="3" fill="#3e2723"/>
+  <path d="M30 38h4l-2 3z" fill="#5d4037"/>
+  <path d="M32 41c0 3 3 4 5 4M32 41c0 3-3 4-5 4" fill="none" stroke="#5d4037" stroke-width="2" stroke-linecap="round"/>
+</svg>
