@@ -466,8 +466,8 @@ Replace signin flow, add protected `/practice` stub, retire email auth artifacts
 
 #### Manual
 
-- [ ] 2.4 SVGs render crisply at 48px and 64px in browser
-- [ ] 2.5 Every seed slug has a matching SVG file
+- [x] 2.4 SVGs render crisply at 48px and 64px in browser — f19d492
+- [x] 2.5 Every seed slug has a matching SVG file — f19d492
 
 ### Phase 3: Child Signup
 
@@ -478,27 +478,27 @@ Replace signin flow, add protected `/practice` stub, retire email auth artifacts
 
 #### Manual
 
-- [ ] 3.3 Signup page loads all catalog images
-- [ ] 3.4 Valid signup creates profile and redirects to `/practice`
-- [ ] 3.5 Duplicate username shows error
-- [ ] 3.6 Tampered slug rejected server-side
-- [ ] 3.7 `child_profiles` row correct in Studio
+- [x] 3.3 Signup page loads all catalog images — 88dcf34
+- [x] 3.4 Valid signup creates profile and redirects to `/practice` — 88dcf34
+- [x] 3.5 Duplicate username shows error — 88dcf34
+- [x] 3.6 Tampered slug rejected server-side — 88dcf34
+- [x] 3.7 `child_profiles` row correct in Studio — 88dcf34
 
 ### Phase 4: Child Login + Cleanup
 
 #### Automated
 
-- [x] 4.1 No dangling imports from deleted files
-- [x] 4.2 `npm run lint` passes
-- [x] 4.3 `npm run build` passes
+- [x] 4.1 No dangling imports from deleted files — 52fc2ac
+- [x] 4.2 `npm run lint` passes — 52fc2ac
+- [x] 4.3 `npm run build` passes — 52fc2ac
 
 #### Manual
 
-- [ ] 4.4 Correct signin lands on `/practice` with avatar and username
-- [ ] 4.5 Wrong pictures show generic error
-- [ ] 4.6 Unknown username shows same generic error
-- [ ] 4.7 Unauthenticated `/practice` redirects to signin
-- [ ] 4.8 Signout clears session
-- [ ] 4.9 Full signup → practice → signout → signin loop works
-- [ ] 4.10 Topbar reflects auth state
-- [ ] 4.11 `/dashboard` and `/auth/confirm-email` return 404
+- [x] 4.4 Correct signin lands on `/practice` with avatar and username — 52fc2ac
+- [x] 4.5 Wrong pictures show generic error — 52fc2ac
+- [x] 4.6 Unknown username shows same generic error — 52fc2ac
+- [x] 4.7 Unauthenticated `/practice` redirects to signin — 52fc2ac
+- [x] 4.8 Signout clears session — 52fc2ac
+- [x] 4.9 Full signup → practice → signout → signin loop works — 52fc2ac
+- [x] 4.10 Topbar reflects auth state — 52fc2ac
+- [x] 4.11 `/dashboard` and `/auth/confirm-email` return 404 — 52fc2ac
