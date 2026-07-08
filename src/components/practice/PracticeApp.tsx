@@ -12,7 +12,10 @@ import type { LastSessionDTO, PracticeProblemDTO, PracticeSetDTO } from "@/types
 
 type Phase = "picker" | "session" | "summary";
 
+type PracticeMode = "guest" | "child";
+
 interface PracticeAppProps {
+  mode: PracticeMode;
   username: string;
   avatarSlug: string | null;
   avatarLabel: string;
@@ -20,7 +23,14 @@ interface PracticeAppProps {
   problems: PracticeProblemDTO[];
 }
 
-export default function PracticeApp({ username, avatarSlug, avatarLabel, practiceSets, problems }: PracticeAppProps) {
+export default function PracticeApp({
+  mode: _mode,
+  username,
+  avatarSlug,
+  avatarLabel,
+  practiceSets,
+  problems,
+}: PracticeAppProps) {
   const [phase, setPhase] = useState<Phase>("picker");
   const [sessionStartedAt, setSessionStartedAt] = useState<number | null>(null);
   const [activeSetId, setActiveSetId] = useState<string | null>(null);

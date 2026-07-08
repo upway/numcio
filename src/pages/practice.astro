@@ -31,7 +31,9 @@ if (supabase && user) {
     avatarSlug = avatar?.slug ?? null;
     avatarLabel = avatar?.label ?? "";
   }
+}
 
+if (supabase) {
   const { data: sets } = await supabase.from("practice_sets").select("id, slug, title");
   const targetSet = (sets ?? []).find((s) => s.slug === PRACTICE_SET_SLUG);
 
@@ -44,6 +46,8 @@ if (supabase && user) {
     practiceSets = problems.length > 0 ? [targetSet] : [];
   }
 }
+
+const mode = user ? "child" : "guest";
 ---
 
 <Layout title="Practice">
@@ -53,6 +57,7 @@ if (supabase && user) {
       <div class="rounded-2xl border border-white/10 bg-white/10 p-8 text-center text-white backdrop-blur-xl">
         <PracticeApp
           client:load
+          mode={mode}
           username={username}
           avatarSlug={avatarSlug}
           avatarLabel={avatarLabel}
