@@ -269,8 +269,8 @@ Ensure guest experiences degrade gracefully when catalog access is unavailable a
 
 #### Automated
 
-- [x] 3.1 Lint passes — 2597fdc
-- [x] 3.2 Build passes — 2597fdc
+- [x] 3.1 Lint passes — 43b9dc4
+- [x] 3.2 Build passes — 43b9dc4
 
 #### Manual
 
