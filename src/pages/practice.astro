@@ -43,7 +43,7 @@ if (supabase) {
       .select("id, operand_a, operand_b")
       .eq("practice_set_id", targetSet.id);
     problems = problemRows ?? [];
-    practiceSets = problems.length > 0 ? [targetSet] : [];
+    practiceSets = [targetSet];
   }
 }
 

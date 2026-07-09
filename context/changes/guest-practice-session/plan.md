@@ -155,6 +155,16 @@ Branch the practice React island into guest vs authenticated child behavior so g
 
 **Implementation Note**: After completing Phase 2, manually confirm guest and child flows separately (do not rely on a single test run).
 
+#### Phase 2 addendum (impl-review `853876e`)
+
+During manual verification of the signup CTA, dev signup API calls failed due to mid-request Vite dep re-bundling. The closing commit also includes:
+
+- **`astro.config.mjs`**: Vite `optimizeDeps` / SSR `noExternal` for `bcryptjs`, `@supabase/*`, `zod`, React — stabilizes Cloudflare dev worker reloads.
+- **`src/components/auth/icons.tsx`**, **`FormField.tsx`**, **`ServerError.tsx`**: Inline SVG icons replacing `lucide-react` in auth forms for SSR compatibility.
+- **`ChildSignInForm.tsx`**, **`ChildSignUpForm.tsx`**: Refactored to use extracted auth subcomponents.
+
+These support the guest signup path (FR-010) but were not in the original Phase 2 scope.
+
 ---
 
 ## Phase 3: Catalog failure mode + final integration verification
@@ -245,25 +255,33 @@ Ensure guest experiences degrade gracefully when catalog access is unavailable a
 
 #### Automated
 
-- [x] 2.1 Type checking + linting passes (npm run lint)
-- [x] 2.2 Production build passes (npm run build)
+- [x] 2.1 Type checking + linting passes (npm run lint) — 853876e
+- [x] 2.2 Production build passes (npm run build) — 853876e
 
 #### Manual
 
-- [x] 2.3 Guest flow shows summary + signup CTA after completing timed loop
-- [x] 2.4 Guest ephemerality: no rows inserted into `practice_sessions`
-- [x] 2.5 Guest Play again keeps guest mode and keeps signup CTA behavior
-- [x] 2.6 Logged-in flow retains saveFailed + retry UI semantics on persistence failure
+- [x] 2.3 Guest flow shows summary + signup CTA after completing timed loop — 853876e
+- [x] 2.4 Guest ephemerality: no rows inserted into `practice_sessions` — 853876e
+- [x] 2.5 Guest Play again keeps guest mode and keeps signup CTA behavior — 853876e
+- [x] 2.6 Logged-in flow retains saveFailed + retry UI semantics on persistence failure — 853876e
 
 ### Phase 3: Catalog failure mode + final integration verification
 
 #### Automated
 
-- [ ] 3.1 Lint passes
-- [ ] 3.2 Build passes
+- [x] 3.1 Lint passes — 2597fdc
+- [x] 3.2 Build passes — 2597fdc
 
 #### Manual
 
 - [ ] 3.3 Guest catalog access failure communicates unavailability and blocks session start
 - [ ] 3.4 Timer expiry ends the session and transitions to summary in both modes
+
+#### Phase 3 addendum (impl-review phase 3)
+
+The working-tree diff also includes save-race hardening from Phase 2 review F5 (not in the original Phase 3 scope):
+
+- **`PracticeApp.tsx`**: `saveGenerationRef` + `isSavingRef` guards in `persistSession`, `handleRetrySave`, and `startSet` — prevents stale async save responses and overlapping retry POSTs during child persistence.
+
+Bundled with the catalog empty-state UI in the same uncommitted changes; closes the deferred Phase 2 observation.
 

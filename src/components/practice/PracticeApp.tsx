@@ -41,6 +41,8 @@ export default function PracticeApp({
   const expiryHandledRef = useRef(false);
   const rewardPendingRef = useRef(false);
   const pendingSaveRef = useRef<{ setId: string; score: number; durationSeconds: number } | null>(null);
+  const saveGenerationRef = useRef(0);
+  const isSavingRef = useRef(false);
 
   const session = usePracticeSession(problems);
   const finishSessionRef = useRef<(() => Promise<void>) | null>(null);
@@ -61,6 +63,7 @@ export default function PracticeApp({
       }
 
       pendingSaveRef.current = { setId, score, durationSeconds: safeDuration };
+      const generation = saveGenerationRef.current;
 
       try {
         const res = await fetch("/api/practice/complete", {
@@ -73,6 +76,8 @@ export default function PracticeApp({
           }),
         });
 
+        if (generation !== saveGenerationRef.current) return false;
+
         if (res.ok) {
           const data = (await res.json()) as { session: LastSessionDTO };
           setCompletedSession(data.session);
@@ -81,8 +86,11 @@ export default function PracticeApp({
           return true;
         }
       } catch {
+        if (generation !== saveGenerationRef.current) return false;
         // fall through to failed state
       }
+
+      if (generation !== saveGenerationRef.current) return false;
 
       setCompletedSession({
         score,
@@ -97,12 +105,17 @@ export default function PracticeApp({
 
   const handleRetrySave = useCallback(async () => {
     const pending = pendingSaveRef.current;
-    if (!pending || isSaving) return;
+    if (!pending || isSavingRef.current) return;
 
+    isSavingRef.current = true;
     setIsSaving(true);
-    await persistSession(pending.setId, pending.score, pending.durationSeconds);
-    setIsSaving(false);
-  }, [isSaving, persistSession]);
+    try {
+      await persistSession(pending.setId, pending.score, pending.durationSeconds);
+    } finally {
+      isSavingRef.current = false;
+      setIsSaving(false);
+    }
+  }, [persistSession]);
 
   const finishSession = useCallback(async () => {
     if (expiryHandledRef.current) return;
@@ -157,6 +170,7 @@ export default function PracticeApp({
   const startSet = useCallback(
     (setId: string) => {
       if (problems.length === 0) return;
+      saveGenerationRef.current += 1;
       expiryHandledRef.current = false;
       rewardPendingRef.current = false;
       setShowReward(false);
@@ -178,6 +192,8 @@ export default function PracticeApp({
     }
     setPhase("picker");
   }, [activeSetId, startSet]);
+
+  const guestCatalogUnavailable = mode === "guest" && (practiceSets.length === 0 || problems.length === 0);
 
   if (phase === "session" && sessionStartedAt !== null) {
     return (
@@ -240,32 +256,45 @@ export default function PracticeApp({
         </h1>
       )}
       {mode === "child" && <p className="mb-6 text-blue-100/70">Pick a practice set</p>}
-      <div className="flex flex-col gap-4">
-        {practiceSets.map((set) => (
-          <div
-            key={set.id}
-            className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4"
-          >
-            <span className="text-lg font-medium text-white">{set.title}</span>
-            <Button
-              size="lg"
-              disabled={problems.length === 0}
-              onClick={() => {
-                startSet(set.id);
-              }}
-            >
-              Start
-            </Button>
-          </div>
-        ))}
-        {practiceSets.length === 0 && (
-          <p className="text-blue-100/50">
-            {problems.length === 0
-              ? "No problems available for this practice set yet."
-              : "No practice sets available yet."}
+      {guestCatalogUnavailable ? (
+        <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-6 text-left" role="alert">
+          <p className="text-lg font-semibold text-amber-100">
+            {practiceSets.length === 0 ? "Practice unavailable" : "No problems available yet"}
           </p>
-        )}
-      </div>
+          <p className="mt-2 text-sm text-blue-100/70">
+            {practiceSets.length === 0
+              ? "We couldn't load practice content right now. Please try again later."
+              : "This practice set has no problems yet. Check back soon."}
+          </p>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-4">
+          {practiceSets.map((set) => (
+            <div
+              key={set.id}
+              className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4"
+            >
+              <span className="text-lg font-medium text-white">{set.title}</span>
+              <Button
+                size="lg"
+                disabled={problems.length === 0}
+                onClick={() => {
+                  startSet(set.id);
+                }}
+              >
+                Start
+              </Button>
+            </div>
+          ))}
+          {practiceSets.length === 0 && (
+            <p className="text-blue-100/50">
+              {problems.length === 0
+                ? "No problems available for this practice set yet."
+                : "No practice sets available yet."}
+            </p>
+          )}
+        </div>
+      )}
     </>
   );
 }
