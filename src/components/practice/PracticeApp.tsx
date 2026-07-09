@@ -24,7 +24,7 @@ interface PracticeAppProps {
 }
 
 export default function PracticeApp({
-  mode: _mode,
+  mode,
   username,
   avatarSlug,
   avatarLabel,
@@ -45,40 +45,55 @@ export default function PracticeApp({
   const session = usePracticeSession(problems);
   const finishSessionRef = useRef<(() => Promise<void>) | null>(null);
 
-  const persistSession = useCallback(async (setId: string, score: number, durationSeconds: number) => {
-    const safeDuration = Math.max(1, Math.min(durationSeconds, SESSION_DURATION_SECONDS));
-    pendingSaveRef.current = { setId, score, durationSeconds: safeDuration };
+  const persistSession = useCallback(
+    async (setId: string, score: number, durationSeconds: number) => {
+      const safeDuration = Math.max(1, Math.min(durationSeconds, SESSION_DURATION_SECONDS));
 
-    try {
-      const res = await fetch("/api/practice/complete", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          practice_set_id: setId,
+      if (mode === "guest") {
+        setCompletedSession({
           score,
           duration_seconds: safeDuration,
-        }),
-      });
-
-      if (res.ok) {
-        const data = (await res.json()) as { session: LastSessionDTO };
-        setCompletedSession(data.session);
+          completed_at: new Date().toISOString(),
+        });
         setSaveFailed(false);
         pendingSaveRef.current = null;
         return true;
       }
-    } catch {
-      // fall through to failed state
-    }
 
-    setCompletedSession({
-      score,
-      duration_seconds: safeDuration,
-      completed_at: new Date().toISOString(),
-    });
-    setSaveFailed(true);
-    return false;
-  }, []);
+      pendingSaveRef.current = { setId, score, durationSeconds: safeDuration };
+
+      try {
+        const res = await fetch("/api/practice/complete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            practice_set_id: setId,
+            score,
+            duration_seconds: safeDuration,
+          }),
+        });
+
+        if (res.ok) {
+          const data = (await res.json()) as { session: LastSessionDTO };
+          setCompletedSession(data.session);
+          setSaveFailed(false);
+          pendingSaveRef.current = null;
+          return true;
+        }
+      } catch {
+        // fall through to failed state
+      }
+
+      setCompletedSession({
+        score,
+        duration_seconds: safeDuration,
+        completed_at: new Date().toISOString(),
+      });
+      setSaveFailed(true);
+      return false;
+    },
+    [mode],
+  );
 
   const handleRetrySave = useCallback(async () => {
     const pending = pendingSaveRef.current;
@@ -191,6 +206,7 @@ export default function PracticeApp({
   if (phase === "summary" && completedSession) {
     return (
       <SessionSummary
+        mode={mode}
         score={completedSession.score}
         durationSeconds={completedSession.duration_seconds}
         onPlayAgain={handlePlayAgain}
@@ -214,10 +230,16 @@ export default function PracticeApp({
           className="mx-auto mb-4 size-24"
         />
       )}
-      <h1 className="mb-6 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-3xl font-bold text-transparent">
-        Hi, {username}!
-      </h1>
-      <p className="mb-6 text-blue-100/70">Pick a practice set</p>
+      {mode === "child" ? (
+        <h1 className="mb-6 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-3xl font-bold text-transparent">
+          Hi, {username}!
+        </h1>
+      ) : (
+        <h1 className="mb-6 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-3xl font-bold text-transparent">
+          Pick a practice set
+        </h1>
+      )}
+      {mode === "child" && <p className="mb-6 text-blue-100/70">Pick a practice set</p>}
       <div className="flex flex-col gap-4">
         {practiceSets.map((set) => (
           <div

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { User, LogIn } from "lucide-react";
+import { LogInIcon, UserIcon } from "@/components/auth/icons";
 import { FormField } from "@/components/auth/FormField";
 import { SubmitButton } from "@/components/auth/SubmitButton";
 import { ServerError } from "@/components/auth/ServerError";
@@ -60,7 +60,7 @@ export default function ChildSignInForm({ serverError, passwordImages }: Props) 
         }}
         placeholder="Your name"
         error={errors.username}
-        icon={<User className="size-4" />}
+        icon={<UserIcon />}
       />
 
       <div>
@@ -70,7 +70,7 @@ export default function ChildSignInForm({ serverError, passwordImages }: Props) 
 
       <ServerError message={serverError} />
 
-      <SubmitButton pendingText="Signing in..." icon={<LogIn className="size-4" />}>
+      <SubmitButton pendingText="Signing in..." icon={<LogInIcon />}>
         Sign in
       </SubmitButton>
     </form>

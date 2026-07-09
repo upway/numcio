@@ -12,6 +12,33 @@ export default defineConfig({
   integrations: [react(), sitemap()],
   vite: {
     plugins: [tailwindcss()],
+    optimizeDeps: {
+      include: [
+        "astro/env/runtime",
+        "react",
+        "react-dom",
+        "react/jsx-dev-runtime",
+        "zod",
+        "@supabase/supabase-js",
+        "@supabase/ssr",
+      ],
+    },
+    ssr: {
+      optimizeDeps: {
+        include: [
+          "astro/env/runtime",
+          "react",
+          "react/jsx-dev-runtime",
+          "react-dom/server",
+          "zod",
+          "@supabase/supabase-js",
+          "@supabase/ssr",
+        ],
+        // bcryptjs triggers a mid-request dep re-bundle + worker reload in dev; load it directly instead.
+        exclude: ["bcryptjs"],
+      },
+      noExternal: ["bcryptjs"],
+    },
   },
   adapter: cloudflare(),
   env: {

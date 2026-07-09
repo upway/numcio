@@ -1,6 +1,9 @@
 import { Button } from "@/components/ui/button";
 
+type SessionMode = "guest" | "child";
+
 interface SessionSummaryProps {
+  mode: SessionMode;
   score: number;
   durationSeconds: number;
   onPlayAgain: () => void;
@@ -18,6 +21,7 @@ function formatDuration(seconds: number): string {
 }
 
 export function SessionSummary({
+  mode,
   score,
   durationSeconds,
   onPlayAgain,
@@ -25,9 +29,11 @@ export function SessionSummary({
   onRetrySave,
   isSaving = false,
 }: SessionSummaryProps) {
+  const showSaveFailed = mode === "child" && saveFailed;
+
   return (
     <div className="flex flex-col items-center gap-8 text-center">
-      {saveFailed && (
+      {showSaveFailed && (
         <div className="w-full rounded-xl border border-amber-400/50 bg-amber-500/20 px-4 py-3 text-amber-100">
           <p className="mb-3 text-sm">We couldn&apos;t save your score. Your results are shown below.</p>
           {onRetrySave && (
@@ -47,9 +53,19 @@ export function SessionSummary({
       <p className="text-xl text-blue-100/80">
         Time: <span className="font-semibold text-white">{formatDuration(durationSeconds)}</span>
       </p>
-      <Button size="lg" className="min-h-12 min-w-40 text-lg" onClick={onPlayAgain}>
-        Play again
-      </Button>
+      <div className="flex flex-col items-center gap-4">
+        <Button size="lg" className="min-h-12 min-w-40 text-lg" onClick={onPlayAgain}>
+          Play again
+        </Button>
+        {mode === "guest" && (
+          <a
+            href="/auth/signup"
+            className="inline-flex min-h-12 min-w-40 items-center justify-center rounded-lg border border-white/20 bg-white/10 px-4 text-lg font-medium text-white transition-colors hover:bg-white/20"
+          >
+            Sign up to save progress
+          </a>
+        )}
+      </div>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { User, Sparkles } from "lucide-react";
+import { UserIcon, SparklesIcon } from "@/components/auth/icons";
 import { FormField } from "@/components/auth/FormField";
 import { SubmitButton } from "@/components/auth/SubmitButton";
 import { ServerError } from "@/components/auth/ServerError";
@@ -67,7 +67,7 @@ export default function ChildSignUpForm({ serverError, passwordImages, avatars }
         }}
         placeholder="e.g. starkid7"
         error={errors.username}
-        icon={<User className="size-4" />}
+        icon={<UserIcon />}
       />
 
       <div>
@@ -89,7 +89,7 @@ export default function ChildSignUpForm({ serverError, passwordImages, avatars }
 
       <ServerError message={serverError} />
 
-      <SubmitButton pendingText="Creating account..." icon={<Sparkles className="size-4" />}>
+      <SubmitButton pendingText="Creating account..." icon={<SparklesIcon />}>
         Create my account
       </SubmitButton>
     </form>

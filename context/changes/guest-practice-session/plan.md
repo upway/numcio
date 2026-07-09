@@ -232,28 +232,28 @@ Ensure guest experiences degrade gracefully when catalog access is unavailable a
 
 #### Automated
 
-- [x] 1.1 Migration file exists and RLS policies can be applied cleanly (npx supabase db push)
-- [x] 1.2 Type checking + linting passes (npm run lint)
-- [x] 1.3 Production build passes (npm run build)
+- [x] 1.1 Migration file exists and RLS policies can be applied cleanly (npx supabase db push) — ae1d9bd
+- [x] 1.2 Type checking + linting passes (npm run lint) — ae1d9bd
+- [x] 1.3 Production build passes (npm run build) — ae1d9bd
 
 #### Manual
 
-- [x] 1.4 Unauthenticated user can open `/practice` without redirect and sees addition-up-to-10 set card
-- [x] 1.5 Authenticated child still sees the practice picker
+- [x] 1.4 Unauthenticated user can open `/practice` without redirect and sees addition-up-to-10 set card — ae1d9bd
+- [x] 1.5 Authenticated child still sees the practice picker — ae1d9bd
 
 ### Phase 2: Guest session completion behavior + signup CTA
 
 #### Automated
 
-- [ ] 2.1 Type checking + linting passes (npm run lint)
-- [ ] 2.2 Production build passes (npm run build)
+- [x] 2.1 Type checking + linting passes (npm run lint)
+- [x] 2.2 Production build passes (npm run build)
 
 #### Manual
 
-- [ ] 2.3 Guest flow shows summary + signup CTA after completing timed loop
-- [ ] 2.4 Guest ephemerality: no rows inserted into `practice_sessions`
-- [ ] 2.5 Guest Play again keeps guest mode and keeps signup CTA behavior
-- [ ] 2.6 Logged-in flow retains saveFailed + retry UI semantics on persistence failure
+- [x] 2.3 Guest flow shows summary + signup CTA after completing timed loop
+- [x] 2.4 Guest ephemerality: no rows inserted into `practice_sessions`
+- [x] 2.5 Guest Play again keeps guest mode and keeps signup CTA behavior
+- [x] 2.6 Logged-in flow retains saveFailed + retry UI semantics on persistence failure
 
 ### Phase 3: Catalog failure mode + final integration verification
 
