@@ -21,6 +21,7 @@ export default function ChildSignInForm({ serverError, passwordImages }: Props) 
   const [username, setUsername] = useState("");
   const [selection, setSelection] = useState<PictureSelection>({ fruit: null, animal: null, food: null });
   const [errors, setErrors] = useState<{ username?: string; pictures?: string }>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   function validate() {
     const next: typeof errors = {};
@@ -45,7 +46,9 @@ export default function ChildSignInForm({ serverError, passwordImages }: Props) 
   function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     if (!validate()) {
       e.preventDefault();
+      return;
     }
+    setIsSubmitting(true);
   }
 
   return (
@@ -70,7 +73,7 @@ export default function ChildSignInForm({ serverError, passwordImages }: Props) 
 
       <ServerError message={serverError} />
 
-      <SubmitButton pendingText="Signing in..." icon={<LogInIcon />}>
+      <SubmitButton pending={isSubmitting} pendingText="Signing in..." icon={<LogInIcon />}>
         Sign in
       </SubmitButton>
     </form>

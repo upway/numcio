@@ -1,13 +1,17 @@
+import { AnimatePresence, m } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { avatarImageUrl } from "@/lib/catalog-assets";
-import { SESSION_DURATION_SECONDS, STREAK_REWARD_THRESHOLD } from "@/lib/practice/constants";
-import { Button } from "@/components/ui/button";
+import { MotionProvider } from "@/components/animation/MotionProvider";
+import { fadeSlideIn, motionTransition } from "@/components/animation/motion-presets";
+import { useReducedMotion } from "@/components/hooks/useReducedMotion";
 import { usePracticeSession } from "@/components/hooks/usePracticeSession";
 import { useSessionTimer } from "@/components/hooks/useSessionTimer";
 import { PracticeSession } from "@/components/practice/PracticeSession";
 import { RocketTimer } from "@/components/practice/RocketTimer";
 import { SessionSummary } from "@/components/practice/SessionSummary";
 import { StreakReward } from "@/components/practice/StreakReward";
+import { Button } from "@/components/ui/button";
+import { avatarImageUrl } from "@/lib/catalog-assets";
+import { SESSION_DURATION_SECONDS, STREAK_REWARD_THRESHOLD } from "@/lib/practice/constants";
 import type { LastSessionDTO, PracticeProblemDTO, PracticeSetDTO } from "@/types";
 
 type Phase = "picker" | "session" | "summary";
@@ -23,14 +27,7 @@ interface PracticeAppProps {
   problems: PracticeProblemDTO[];
 }
 
-export default function PracticeApp({
-  mode,
-  username,
-  avatarSlug,
-  avatarLabel,
-  practiceSets,
-  problems,
-}: PracticeAppProps) {
+function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceSets, problems }: PracticeAppProps) {
   const [phase, setPhase] = useState<Phase>("picker");
   const [sessionStartedAt, setSessionStartedAt] = useState<number | null>(null);
   const [activeSetId, setActiveSetId] = useState<string | null>(null);
@@ -43,6 +40,8 @@ export default function PracticeApp({
   const pendingSaveRef = useRef<{ setId: string; score: number; durationSeconds: number } | null>(null);
   const saveGenerationRef = useRef(0);
   const isSavingRef = useRef(false);
+  const reducedMotion = useReducedMotion();
+  const phaseTransition = motionTransition(reducedMotion);
 
   const session = usePracticeSession(problems);
   const finishSessionRef = useRef<(() => Promise<void>) | null>(null);
@@ -195,106 +194,146 @@ export default function PracticeApp({
 
   const guestCatalogUnavailable = mode === "guest" && (practiceSets.length === 0 || problems.length === 0);
 
-  if (phase === "session" && sessionStartedAt !== null) {
-    return (
-      <div className="relative">
-        <div className="flex flex-col gap-8">
-          <RocketTimer durationSeconds={SESSION_DURATION_SECONDS} elapsedSeconds={timer.elapsedSeconds} />
-          <PracticeSession
-            currentProblem={session.currentProblem}
-            score={session.score}
-            consecutiveCorrect={session.consecutiveCorrect}
-            answerValue={session.answerValue}
-            onAnswerChange={session.setAnswerValue}
-            onSubmitAnswer={() => {
-              session.submitAnswer(session.answerValue);
-            }}
-            feedback={session.feedback}
-            isActive={session.isActive && !timer.isExpired}
-            hasProblems={problems.length > 0}
-          />
-        </div>
-        <StreakReward visible={showReward} onComplete={handleRewardComplete} />
-      </div>
-    );
-  }
+  let activePhase: Phase = "picker";
 
-  if (phase === "summary" && completedSession) {
-    return (
-      <SessionSummary
-        mode={mode}
-        score={completedSession.score}
-        durationSeconds={completedSession.duration_seconds}
-        onPlayAgain={handlePlayAgain}
-        saveFailed={saveFailed}
-        onRetrySave={() => {
-          void handleRetrySave();
-        }}
-        isSaving={isSaving}
-      />
-    );
+  if (phase === "session" && sessionStartedAt !== null) {
+    activePhase = "session";
+  } else if (phase === "summary" && completedSession) {
+    activePhase = "summary";
   }
 
   return (
-    <>
-      {avatarSlug && (
-        <img
-          src={avatarImageUrl(avatarSlug)}
-          alt={avatarLabel}
-          width={96}
-          height={96}
-          className="mx-auto mb-4 size-24"
-        />
+    <AnimatePresence mode="wait">
+      {activePhase === "session" && (
+        <m.div
+          key="session"
+          className="relative"
+          variants={fadeSlideIn}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          transition={phaseTransition}
+        >
+          <div className="flex flex-col gap-8">
+            <RocketTimer durationSeconds={SESSION_DURATION_SECONDS} elapsedSeconds={timer.elapsedSeconds} />
+            <PracticeSession
+              currentProblem={session.currentProblem}
+              score={session.score}
+              consecutiveCorrect={session.consecutiveCorrect}
+              answerValue={session.answerValue}
+              onAnswerChange={session.setAnswerValue}
+              onSubmitAnswer={() => {
+                session.submitAnswer(session.answerValue);
+              }}
+              feedback={session.feedback}
+              isActive={session.isActive && !timer.isExpired}
+              hasProblems={problems.length > 0}
+            />
+          </div>
+          <StreakReward visible={showReward} onComplete={handleRewardComplete} />
+        </m.div>
       )}
-      {mode === "child" ? (
-        <h1 className="mb-6 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-3xl font-bold text-transparent">
-          Hi, {username}!
-        </h1>
-      ) : (
-        <h1 className="mb-6 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-3xl font-bold text-transparent">
-          Pick a practice set
-        </h1>
+
+      {activePhase === "summary" && completedSession && (
+        <m.div
+          key="summary"
+          variants={fadeSlideIn}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          transition={phaseTransition}
+        >
+          <SessionSummary
+            mode={mode}
+            score={completedSession.score}
+            durationSeconds={completedSession.duration_seconds}
+            onPlayAgain={handlePlayAgain}
+            saveFailed={saveFailed}
+            onRetrySave={() => {
+              void handleRetrySave();
+            }}
+            isSaving={isSaving}
+          />
+        </m.div>
       )}
-      {mode === "child" && <p className="mb-6 text-blue-100/70">Pick a practice set</p>}
-      {guestCatalogUnavailable ? (
-        <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-6 text-left" role="alert">
-          <p className="text-lg font-semibold text-amber-100">
-            {practiceSets.length === 0 ? "Practice unavailable" : "No problems available yet"}
-          </p>
-          <p className="mt-2 text-sm text-blue-100/70">
-            {practiceSets.length === 0
-              ? "We couldn't load practice content right now. Please try again later."
-              : "This practice set has no problems yet. Check back soon."}
-          </p>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-4">
-          {practiceSets.map((set) => (
-            <div
-              key={set.id}
-              className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4"
-            >
-              <span className="text-lg font-medium text-white">{set.title}</span>
-              <Button
-                size="lg"
-                disabled={problems.length === 0}
-                onClick={() => {
-                  startSet(set.id);
-                }}
-              >
-                Start
-              </Button>
-            </div>
-          ))}
-          {practiceSets.length === 0 && (
-            <p className="text-blue-100/50">
-              {problems.length === 0
-                ? "No problems available for this practice set yet."
-                : "No practice sets available yet."}
-            </p>
+
+      {activePhase === "picker" && (
+        <m.div
+          key="picker"
+          variants={fadeSlideIn}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          transition={phaseTransition}
+        >
+          {avatarSlug && (
+            <img
+              src={avatarImageUrl(avatarSlug)}
+              alt={avatarLabel}
+              width={96}
+              height={96}
+              className="mx-auto mb-4 size-24"
+            />
           )}
-        </div>
+          {mode === "child" ? (
+            <h1 className="mb-6 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-3xl font-bold text-transparent">
+              Hi, {username}!
+            </h1>
+          ) : (
+            <h1 className="mb-6 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-3xl font-bold text-transparent">
+              Pick a practice set
+            </h1>
+          )}
+          {mode === "child" && <p className="mb-6 text-blue-100/70">Pick a practice set</p>}
+          {guestCatalogUnavailable ? (
+            <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-6 text-left" role="alert">
+              <p className="text-lg font-semibold text-amber-100">
+                {practiceSets.length === 0 ? "Practice unavailable" : "No problems available yet"}
+              </p>
+              <p className="mt-2 text-sm text-blue-100/70">
+                {practiceSets.length === 0
+                  ? "We couldn't load practice content right now. Please try again later."
+                  : "This practice set has no problems yet. Check back soon."}
+              </p>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-4">
+              {practiceSets.map((set) => (
+                <div
+                  key={set.id}
+                  className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4"
+                >
+                  <span className="text-lg font-medium text-white">{set.title}</span>
+                  <Button
+                    size="lg"
+                    disabled={problems.length === 0}
+                    onClick={() => {
+                      startSet(set.id);
+                    }}
+                  >
+                    Start
+                  </Button>
+                </div>
+              ))}
+              {practiceSets.length === 0 && (
+                <p className="text-blue-100/50">
+                  {problems.length === 0
+                    ? "No problems available for this practice set yet."
+                    : "No practice sets available yet."}
+                </p>
+              )}
+            </div>
+          )}
+        </m.div>
       )}
-    </>
+    </AnimatePresence>
+  );
+}
+
+export default function PracticeApp(props: PracticeAppProps) {
+  return (
+    <MotionProvider>
+      <PracticeAppContent {...props} />
+    </MotionProvider>
   );
 }

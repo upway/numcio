@@ -25,6 +25,7 @@ export default function ChildSignUpForm({ serverError, passwordImages, avatars }
   const [selection, setSelection] = useState<PictureSelection>({ fruit: null, animal: null, food: null });
   const [avatarId, setAvatarId] = useState<number | null>(null);
   const [errors, setErrors] = useState<{ username?: string; pictures?: string; avatar?: string }>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   function validate() {
     const next: typeof errors = {};
@@ -52,7 +53,9 @@ export default function ChildSignUpForm({ serverError, passwordImages, avatars }
   function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     if (!validate()) {
       e.preventDefault();
+      return;
     }
+    setIsSubmitting(true);
   }
 
   return (
@@ -89,7 +92,7 @@ export default function ChildSignUpForm({ serverError, passwordImages, avatars }
 
       <ServerError message={serverError} />
 
-      <SubmitButton pendingText="Creating account..." icon={<SparklesIcon />}>
+      <SubmitButton pending={isSubmitting} pendingText="Creating account..." icon={<SparklesIcon />}>
         Create my account
       </SubmitButton>
     </form>

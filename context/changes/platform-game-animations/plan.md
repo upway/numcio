@@ -313,31 +313,31 @@ No data migration. Visual-only upgrade; S-02 behavioral contracts preserved. Rol
 
 #### Automated
 
-- [x] 2.1 Lint passes: `npm run lint`
-- [x] 2.2 Build succeeds: `npm run build`
+- [x] 2.1 Lint passes: `npm run lint` — 0055a08
+- [x] 2.2 Build succeeds: `npm run build` — 0055a08
 
 #### Manual
 
-- [x] 2.3 Start a practice session: rocket shows launch animation in first ~15s
-- [x] 2.4 Mid-session (~2–4 min): rocket in fly phase, smoothly tracking progress bar
-- [x] 2.5 Final ~30s: land phase visible before timer expiry
-- [x] 2.6 Timer expiry still triggers session finish via `useSessionTimer` (no regression)
-- [x] 2.7 With `prefers-reduced-motion: reduce` enabled (OS setting): static SVG fallback, no Lottie load
-- [x] 2.8 Guest and child practice routes both show upgraded timer
+- [x] 2.3 Start a practice session: rocket shows launch animation in first ~15s — 0055a08
+- [x] 2.4 Mid-session (~2–4 min): rocket in fly phase, smoothly tracking progress bar — 0055a08
+- [x] 2.5 Final ~30s: land phase visible before timer expiry — 0055a08
+- [x] 2.6 Timer expiry still triggers session finish via `useSessionTimer` (no regression) — 0055a08
+- [x] 2.7 With `prefers-reduced-motion: reduce` enabled (OS setting): static SVG fallback, no Lottie load — 0055a08
+- [x] 2.8 Guest and child practice routes both show upgraded timer — 0055a08
 
 ### Phase 3: Streak Reward + Session Transitions
 
 #### Automated
 
-- [ ] 3.1 Lint passes: `npm run lint`
-- [ ] 3.2 Build succeeds: `npm run build`
-- [ ] 3.3 No references to `REWARD_DURATION_MS` fixed timeout in streak path when Lottie loaded (reduced-motion fallback may retain short timeout)
+- [x] 3.1 Lint passes: `npm run lint`
+- [x] 3.2 Build succeeds: `npm run build`
+- [x] 3.3 No references to `REWARD_DURATION_MS` fixed timeout in streak path when Lottie loaded (reduced-motion fallback may retain short timeout)
 
 #### Manual
 
-- [ ] 3.4 Answer 3 problems correctly in a row: Lottie celebration appears, dismisses when animation completes, streak counter resets
-- [ ] 3.5 Can continue answering during celebration (non-blocking)
-- [ ] 3.6 Picker → session → summary transitions animate smoothly
-- [ ] 3.7 Play again returns to session with rocket launch replaying
-- [ ] 3.8 Reduced motion: CSS streak toast fallback works
-- [ ] 3.9 Guest session behaves identically to child session for animations
+- [x] 3.4 Answer 3 problems correctly in a row: Lottie celebration appears, dismisses when animation completes, streak counter resets
+- [x] 3.5 Can continue answering during celebration (non-blocking)
+- [x] 3.6 Picker → session → summary transitions animate smoothly
+- [x] 3.7 Play again returns to session with rocket launch replaying
+- [x] 3.8 Reduced motion: CSS streak toast fallback works
+- [x] 3.9 Guest session behaves identically to child session for animations
