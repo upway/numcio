@@ -1,0 +1,12 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import AnimationPreview from "@/components/animation/AnimationPreview";
+---
+
+<Layout title="Animation preview">
+  <div class="bg-cosmic min-h-screen">
+    <AnimationPreview client:only="react">
+      <p slot="fallback" class="px-8 py-8 text-white">Loading animation preview…</p>
+    </AnimationPreview>
+  </div>
+</Layout>

@@ -1,6 +1,8 @@
 # Animation asset attribution
 
-Curated free assets for the numcio practice animation catalog. All files are packaged as dotLottie (`.lottie`) for static serving from `public/animations/`.
+Curated free assets for the numcio practice animation catalog.
+
+**Runtime format:** The app loads Lottie JSON via `lottie-web` (`/animations/lottie.min.js`) and `animationUrl()` paths ending in `.json`. Original dotLottie (`.lottie`) archives are retained for archival preview and drag-and-drop inspection.
 
 ## How to preview
 
@@ -8,14 +10,14 @@ Curated free assets for the numcio practice animation catalog. All files are pac
 
 To see what each committed asset looks like:
 
-1. **Local catalog (recommended):** run `npm run dev`, then open [http://localhost:4321/animations/preview.html](http://localhost:4321/animations/preview.html)
+1. **Local catalog (recommended):** run `npm run dev`, then open [http://localhost:4321/animations/preview](http://localhost:4321/animations/preview)
 2. **Drag-and-drop:** open [dotLottie Web preview](https://lottiefiles.github.io/dotlottie-web/) and drop any file from `public/animations/*.lottie`
 3. **Noto sources:** the **Source** links below open Google's animated emoji hub with a live preview (not the CDN JSON links)
 
 ## rocket-launch.lottie
 
 - **Source:** LottieFiles community package `lf20_myejiggj` ("01 - Rocket")
-- **Preview:** [local preview page](./preview.html) or [dotLottie Web](https://lottiefiles.github.io/dotlottie-web/) (drop `rocket-launch.lottie`)
+- **Preview:** [local catalog page](http://localhost:4321/animations/preview) (dev) or [dotLottie Web](https://lottiefiles.github.io/dotlottie-web/) (drop `rocket-launch.lottie`)
 - **Original CDN (JSON data, not a viewer):** [https://assets9.lottiefiles.com/packages/lf20_myejiggj.json](https://assets9.lottiefiles.com/packages/lf20_myejiggj.json)
 - **Browse (approximate):** [LottieFiles rocket search](https://lottiefiles.com/free-animations/rocket) — no stable per-animation page was available for this legacy package ID
 - **License:** [Lottie Simple License](https://lottiefiles.com/page/license) (free commercial use; no attribution required)
@@ -47,4 +49,9 @@ To see what each committed asset looks like:
 
 ## Packaging
 
-JSON sources were downloaded once and repackaged into dotLottie v1.0 archives (manifest + animation JSON) for local static hosting. No third-party CDN links are required at runtime.
+JSON sources were downloaded once. Each slug exists as:
+
+- `<slug>.json` — served at runtime by `lottie-web` (SVG renderer)
+- `<slug>.lottie` — dotLottie v1.0 archive (manifest + animation JSON) for preview/archival
+
+No third-party CDN links are required at runtime.

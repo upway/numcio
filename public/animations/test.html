@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Lottie smoke test</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        background: #111;
+        color: #eee;
+        padding: 2rem;
+      }
+      #player {
+        width: 160px;
+        height: 160px;
+        background: #222;
+        border-radius: 8px;
+      }
+      #log {
+        margin-top: 1rem;
+        font-family: monospace;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Lottie smoke test (lottie-web + JSON)</h1>
+    <div id="player"></div>
+    <div id="log">Loading…</div>
+    <script type="module">
+      import lottie from "https://esm.sh/lottie-web@5.13.0";
+
+      const log = (msg) => {
+        document.getElementById("log").textContent += `\n${msg}`;
+        console.log(msg);
+      };
+
+      const anim = lottie.loadAnimation({
+        container: document.getElementById("player"),
+        renderer: "svg",
+        loop: true,
+        autoplay: true,
+        path: "/animations/rocket-launch.json",
+      });
+
+      anim.addEventListener("DOMLoaded", () => log("DOMLoaded — animation visible"));
+      anim.addEventListener("data_failed", () => log("data_failed — check Network tab"));
+      anim.addEventListener("config_ready", () => log("config_ready"));
+    </script>
+  </body>
+</html>

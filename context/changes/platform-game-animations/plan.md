@@ -290,6 +290,28 @@ No data migration. Visual-only upgrade; S-02 behavioral contracts preserved. Rol
 - Current reward: `src/components/practice/StreakReward.tsx`
 - Session orchestration: `src/components/practice/PracticeApp.tsx`
 
+## Implementation addendum (2026-07-11): lottie-web runtime pivot
+
+After Phase 1 landed with `@lottiefiles/dotlottie-react` + `.lottie` URLs (commit `ddb3b77`), local Cloudflare/workerd dev showed mid-request re-bundling and WASM load instability. Phase 2–3 manual testing on the committed stack was blocked until the player layer was reworked.
+
+**Runtime stack (as implemented):**
+
+| Planned (Phase 1 contract) | As-built |
+|---|---|
+| `@lottiefiles/dotlottie-react` | `lottie-web` ^5.13.0 |
+| `animationUrl()` → `/animations/<slug>.lottie` | `animationUrl()` → `/animations/<slug>.json` |
+| Dynamic `import()` in `DotLottiePlayer` | Static `/animations/lottie.min.js` via `src/lib/animation/lottie-script.ts` |
+| — | Parallel `.json` files committed alongside original `.lottie` archives |
+
+**Rationale:** Vendored lottie-web loaded from Workers static assets avoids Vite bundling dotLottie/WASM in the Astro 6 + Cloudflare adapter dev loop. Behavioral contracts unchanged: client-only load, reduced-motion skip, completion events for one-shot animations.
+
+**Additional Phase 1 artifacts (dev-only):**
+
+- `src/pages/animations/preview.astro` + `AnimationPreview.tsx` — local catalog preview at `/animations/preview` (replaces deleted `public/animations/preview.html`)
+- `public/animations/test.html` — lottie-web smoke page (not linked from app)
+
+**Hook fix:** `useReducedMotion` lazy-inits from `window.matchMedia` on first client render (not `useState(false)` until effect) so Lottie import does not start before OS preference is known.
+
 ## Progress
 
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles. See `references/progress-format.md`.

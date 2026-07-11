@@ -1,7 +1,7 @@
 ---
 change_id: platform-game-animations
 title: Game-like rocket timer + shared animation library for platform motion
-status: implemented
+status: impl_reviewed
 created: 2026-07-11
 updated: 2026-07-11
 archived_at: null

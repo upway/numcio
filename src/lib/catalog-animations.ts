@@ -8,9 +8,9 @@ const ANIMATION_SLUGS: readonly AnimationSlug[] = [
   "streak-celebration",
 ] as const;
 
-/** Public URL for a catalog animation, by slug. */
+/** Public URL for a catalog animation JSON file, by slug. */
 export function animationUrl(slug: AnimationSlug): string {
-  return `/animations/${slug}.lottie`;
+  return `/animations/${slug}.json`;
 }
 
 export function isAnimationSlug(value: string): value is AnimationSlug {
