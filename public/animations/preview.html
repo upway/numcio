@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Animation catalog preview</title>
+    <script
+      type="module"
+      src="https://unpkg.com/@lottiefiles/dotlottie-wc@latest/dist/dotlottie-wc.js"
+    ></script>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family:
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          sans-serif;
+        background: #0f0a1f;
+        color: #f5f3ff;
+      }
+
+      body {
+        margin: 0;
+        padding: 2rem;
+      }
+
+      h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1.5rem;
+      }
+
+      p {
+        margin: 0 0 2rem;
+        color: #c4b5fd;
+        max-width: 48rem;
+        line-height: 1.5;
+      }
+
+      .grid {
+        display: grid;
+        gap: 1.5rem;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      }
+
+      .card {
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 1rem;
+        background: rgba(255, 255, 255, 0.04);
+        padding: 1rem;
+      }
+
+      .card h2 {
+        margin: 0 0 0.75rem;
+        font-size: 1rem;
+      }
+
+      .player-wrap {
+        display: grid;
+        place-items: center;
+        min-height: 180px;
+        border-radius: 0.75rem;
+        background: rgba(0, 0, 0, 0.25);
+      }
+
+      dotlottie-wc {
+        width: 160px;
+        height: 160px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Practice animation catalog</h1>
+    <p>
+      Preview the committed <code>.lottie</code> assets used by the practice session. CDN links in
+      <code>ATTRIBUTION.md</code> are raw JSON data — use this page to see how each animation looks.
+    </p>
+
+    <div class="grid">
+      <section class="card">
+        <h2>rocket-launch.lottie</h2>
+        <div class="player-wrap">
+          <dotlottie-wc src="./rocket-launch.lottie" autoplay loop="false"></dotlottie-wc>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>rocket-fly.lottie</h2>
+        <div class="player-wrap">
+          <dotlottie-wc src="./rocket-fly.lottie" autoplay loop></dotlottie-wc>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>rocket-land.lottie</h2>
+        <div class="player-wrap">
+          <dotlottie-wc src="./rocket-land.lottie" autoplay loop="false"></dotlottie-wc>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>streak-celebration.lottie</h2>
+        <div class="player-wrap">
+          <dotlottie-wc src="./streak-celebration.lottie" autoplay loop="false"></dotlottie-wc>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>
