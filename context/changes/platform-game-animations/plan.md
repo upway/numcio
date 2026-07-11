@@ -329,15 +329,15 @@ No data migration. Visual-only upgrade; S-02 behavioral contracts preserved. Rol
 
 #### Automated
 
-- [x] 3.1 Lint passes: `npm run lint`
-- [x] 3.2 Build succeeds: `npm run build`
-- [x] 3.3 No references to `REWARD_DURATION_MS` fixed timeout in streak path when Lottie loaded (reduced-motion fallback may retain short timeout)
+- [x] 3.1 Lint passes: `npm run lint` — 39af938
+- [x] 3.2 Build succeeds: `npm run build` — 39af938
+- [x] 3.3 No references to `REWARD_DURATION_MS` fixed timeout in streak path when Lottie loaded (reduced-motion fallback may retain short timeout) — 39af938
 
 #### Manual
 
-- [x] 3.4 Answer 3 problems correctly in a row: Lottie celebration appears, dismisses when animation completes, streak counter resets
-- [x] 3.5 Can continue answering during celebration (non-blocking)
-- [x] 3.6 Picker → session → summary transitions animate smoothly
-- [x] 3.7 Play again returns to session with rocket launch replaying
-- [x] 3.8 Reduced motion: CSS streak toast fallback works
-- [x] 3.9 Guest session behaves identically to child session for animations
+- [x] 3.4 Answer 3 problems correctly in a row: Lottie celebration appears, dismisses when animation completes, streak counter resets — 39af938
+- [x] 3.5 Can continue answering during celebration (non-blocking) — 39af938
+- [x] 3.6 Picker → session → summary transitions animate smoothly — 39af938
+- [x] 3.7 Play again returns to session with rocket launch replaying — 39af938
+- [x] 3.8 Reduced motion: CSS streak toast fallback works — 39af938
+- [x] 3.9 Guest session behaves identically to child session for animations — 39af938
