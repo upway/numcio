@@ -1,5 +1,5 @@
 import { AnimatePresence, m } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { DotLottiePlayer } from "@/components/animation/DotLottiePlayer";
 import { motionTransition, rewardPopIn } from "@/components/animation/motion-presets";
@@ -8,6 +8,7 @@ import { animationUrl } from "@/lib/catalog-animations";
 import { cn } from "@/lib/utils";
 
 const REDUCED_MOTION_REWARD_MS = 1500;
+const LOTTIE_REWARD_MAX_MS = 8000;
 
 interface StreakRewardProps {
   visible: boolean;
@@ -51,6 +52,37 @@ function StreakRewardToast({ onComplete }: { onComplete: () => void }) {
 
 function StreakRewardLottie({ visible, onComplete }: StreakRewardProps) {
   const [useToastFallback, setUseToastFallback] = useState(false);
+  const onCompleteRef = useRef(onComplete);
+  const safetyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
+  useEffect(() => {
+    if (!visible || useToastFallback) {
+      return;
+    }
+
+    safetyTimerRef.current = setTimeout(() => {
+      onCompleteRef.current();
+    }, LOTTIE_REWARD_MAX_MS);
+
+    return () => {
+      if (safetyTimerRef.current) {
+        clearTimeout(safetyTimerRef.current);
+        safetyTimerRef.current = null;
+      }
+    };
+  }, [visible, useToastFallback]);
+
+  const handleComplete = useCallback(() => {
+    if (safetyTimerRef.current) {
+      clearTimeout(safetyTimerRef.current);
+      safetyTimerRef.current = null;
+    }
+    onCompleteRef.current();
+  }, []);
 
   return (
     <AnimatePresence>
@@ -74,7 +106,7 @@ function StreakRewardLottie({ visible, onComplete }: StreakRewardProps) {
               loop={false}
               autoplay
               className="size-48"
-              onComplete={onComplete}
+              onComplete={handleComplete}
               onError={() => {
                 setUseToastFallback(true);
               }}

@@ -312,6 +312,10 @@ After Phase 1 landed with `@lottiefiles/dotlottie-react` + `.lottie` URLs (commi
 
 **Hook fix:** `useReducedMotion` lazy-inits from `window.matchMedia` on first client render (not `useState(false)` until effect) so Lottie import does not start before OS preference is known.
 
+## Implementation addendum (2026-07-11): auth SubmitButton (out of scope)
+
+Commit `39af938` bundled a small auth fix required during Phase 3 manual testing: shared `SubmitButton` with loading spinner for native POST forms in `ChildSignInForm` / `ChildSignUpForm` (removed broken `useFormStatus` usage). Not part of S-04 animation scope but kept in the same commit to unblock practice-session verification.
+
 ## Progress
 
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles. See `references/progress-format.md`.
@@ -340,12 +344,12 @@ After Phase 1 landed with `@lottiefiles/dotlottie-react` + `.lottie` URLs (commi
 
 #### Manual
 
-- [x] 2.3 Start a practice session: rocket shows launch animation in first ~15s — 0055a08
-- [x] 2.4 Mid-session (~2–4 min): rocket in fly phase, smoothly tracking progress bar — 0055a08
-- [x] 2.5 Final ~30s: land phase visible before timer expiry — 0055a08
-- [x] 2.6 Timer expiry still triggers session finish via `useSessionTimer` (no regression) — 0055a08
-- [x] 2.7 With `prefers-reduced-motion: reduce` enabled (OS setting): static SVG fallback, no Lottie load — 0055a08
-- [x] 2.8 Guest and child practice routes both show upgraded timer — 0055a08
+- [x] 2.3 Start a practice session: rocket shows launch animation in first ~15s — 0aff9c5
+- [x] 2.4 Mid-session (~2–4 min): rocket in fly phase, smoothly tracking progress bar — 0aff9c5
+- [x] 2.5 Final ~30s: land phase visible before timer expiry — 0aff9c5
+- [x] 2.6 Timer expiry still triggers session finish via `useSessionTimer` (no regression) — 0aff9c5
+- [x] 2.7 With `prefers-reduced-motion: reduce` enabled (OS setting): static SVG fallback, no Lottie load — 0aff9c5
+- [x] 2.8 Guest and child practice routes both show upgraded timer — 0aff9c5
 
 ### Phase 3: Streak Reward + Session Transitions
 
@@ -357,9 +361,9 @@ After Phase 1 landed with `@lottiefiles/dotlottie-react` + `.lottie` URLs (commi
 
 #### Manual
 
-- [x] 3.4 Answer 3 problems correctly in a row: Lottie celebration appears, dismisses when animation completes, streak counter resets — 39af938
-- [x] 3.5 Can continue answering during celebration (non-blocking) — 39af938
-- [x] 3.6 Picker → session → summary transitions animate smoothly — 39af938
-- [x] 3.7 Play again returns to session with rocket launch replaying — 39af938
-- [x] 3.8 Reduced motion: CSS streak toast fallback works — 39af938
-- [x] 3.9 Guest session behaves identically to child session for animations — 39af938
+- [x] 3.4 Answer 3 problems correctly in a row: Lottie celebration appears, dismisses when animation completes, streak counter resets — 0aff9c5
+- [x] 3.5 Can continue answering during celebration (non-blocking) — 0aff9c5
+- [x] 3.6 Picker → session → summary transitions animate smoothly — 0aff9c5
+- [x] 3.7 Play again returns to session with rocket launch replaying — 0aff9c5
+- [x] 3.8 Reduced motion: CSS streak toast fallback works — 0aff9c5
+- [x] 3.9 Guest session behaves identically to child session for animations — 0aff9c5
