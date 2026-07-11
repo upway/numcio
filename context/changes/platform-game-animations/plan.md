@@ -298,32 +298,32 @@ No data migration. Visual-only upgrade; S-02 behavioral contracts preserved. Rol
 
 #### Automated
 
-- [x] 1.1 Dependencies install cleanly: `npm install`
-- [x] 1.2 Lint passes: `npm run lint`
-- [x] 1.3 Production build succeeds: `npm run build`
-- [x] 1.4 All four `.lottie` files exist under `public/animations/`
-- [x] 1.5 `catalog-animations.ts` and `rocket-phases.ts` export without TypeScript errors (verified via build)
+- [x] 1.1 Dependencies install cleanly: `npm install` — ddb3b77
+- [x] 1.2 Lint passes: `npm run lint` — ddb3b77
+- [x] 1.3 Production build succeeds: `npm run build` — ddb3b77
+- [x] 1.4 All four `.lottie` files exist under `public/animations/` — ddb3b77
+- [x] 1.5 `catalog-animations.ts` and `rocket-phases.ts` export without TypeScript errors (verified via build) — ddb3b77
 
 #### Manual
 
-- [x] 1.6 ATTRIBUTION.md accurately records each asset's source and license
-- [x] 1.7 Selected assets visually match cosmic/kid aesthetic (rocket + celebration, not generic corporate loaders)
+- [x] 1.6 ATTRIBUTION.md accurately records each asset's source and license — ddb3b77
+- [x] 1.7 Selected assets visually match cosmic/kid aesthetic (rocket + celebration, not generic corporate loaders) — ddb3b77
 
 ### Phase 2: Rocket Timer Upgrade
 
 #### Automated
 
-- [ ] 2.1 Lint passes: `npm run lint`
-- [ ] 2.2 Build succeeds: `npm run build`
+- [x] 2.1 Lint passes: `npm run lint`
+- [x] 2.2 Build succeeds: `npm run build`
 
 #### Manual
 
-- [ ] 2.3 Start a practice session: rocket shows launch animation in first ~15s
-- [ ] 2.4 Mid-session (~2–4 min): rocket in fly phase, smoothly tracking progress bar
-- [ ] 2.5 Final ~30s: land phase visible before timer expiry
-- [ ] 2.6 Timer expiry still triggers session finish via `useSessionTimer` (no regression)
-- [ ] 2.7 With `prefers-reduced-motion: reduce` enabled (OS setting): static SVG fallback, no Lottie load
-- [ ] 2.8 Guest and child practice routes both show upgraded timer
+- [x] 2.3 Start a practice session: rocket shows launch animation in first ~15s
+- [x] 2.4 Mid-session (~2–4 min): rocket in fly phase, smoothly tracking progress bar
+- [x] 2.5 Final ~30s: land phase visible before timer expiry
+- [x] 2.6 Timer expiry still triggers session finish via `useSessionTimer` (no regression)
+- [x] 2.7 With `prefers-reduced-motion: reduce` enabled (OS setting): static SVG fallback, no Lottie load
+- [x] 2.8 Guest and child practice routes both show upgraded timer
 
 ### Phase 3: Streak Reward + Session Transitions
 
