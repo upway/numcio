@@ -55,7 +55,7 @@ export const POST: APIRoute = async (context) => {
     return redirectError(context, "That avatar isn't available. Pick another.");
   }
 
-  const images = imagesRes.data ?? [];
+  const images = imagesRes.data;
   const matches =
     images.some((i) => i.slug === fruit_slug && i.category === "fruit") &&
     images.some((i) => i.slug === animal_slug && i.category === "animal") &&

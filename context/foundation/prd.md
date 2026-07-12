@@ -1,8 +1,9 @@
 ---
 project: numcio
-version: 1
+version: 2
 status: draft
 created: 2026-05-27
+updated: 2026-07-07
 context_type: greenfield
 product_type: web-app
 target_scale:
@@ -36,7 +37,7 @@ Parents are a secondary stakeholder for success measurement (educational value p
 The scoped MVP flow works end-to-end:
 
 1. Child opens numcio in the browser.
-2. Logs in with username + PIN (no email).
+2. Logs in with username + picture password — the same three image picks they chose at signup (e.g. a fruit, an animal, a food). Login is optional: a child can also start practicing immediately as a guest without creating an account (see US-02).
 3. Picks a single pre-made addition practice set (e.g. addition up to 10).
 4. Completes a timed exercise with rocket-style visual timer (not a clock).
 5. Receives feedback including at least one micro-reward (e.g. animation at 3 correct in a row).
@@ -55,6 +56,7 @@ Retention targets (inform success measurement; not MVP ship gates):
 ### Secondary
 
 - Child can pick a static avatar at signup (no progression/unlock in MVP).
+- Child can complete the core practice loop as a guest (no account) and is offered account creation afterward to save progress.
 
 ### Guardrails
 
@@ -75,16 +77,30 @@ Retention targets (inform success measurement; not MVP ship gates):
 - Rocket-style timer visible during exercise, not a numeric clock
 - Last-session summary shows score and duration
 - Account creation and login never require email
+- Picture password: child picks one image from each of three categories (fruit, animal, food); login repeats the same three picks in order
+
+### US-02: Child practices as a guest without an account
+
+- **Given** a child who opens numcio without logging in or signing up
+- **When** they choose to practice as a guest, select the addition-up-to-10 practice set, and finish the timed exercise
+- **Then** they see the same timed loop, micro-rewards, and last-session summary as a logged-in child, and are offered account creation to save their progress
+
+#### Acceptance Criteria
+
+- Guest can reach and complete a timed addition session without providing a username, picture password, or avatar
+- Guest experience reuses the same rocket timer, 3-in-a-row reward, and last-session summary as the logged-in flow
+- Guest session results are ephemeral (shown in-session, not persisted across sessions)
+- After the summary, the guest is offered account creation; declining keeps them in guest mode
 
 ## Functional Requirements
 
 ### Authentication & profile
 
-- FR-001: Child can create an account with username and PIN without providing an email. Priority: must-have
+- FR-001: Child can create an account with username and picture password without providing an email. At signup the child picks one image from each of three fixed categories (fruit, animal, food); that ordered triple is their password. Priority: must-have
   > Socrates: No counter-argument; FR stands as written.
 - FR-002: Child can pick a static avatar at signup. Priority: must-have
   > Socrates: No counter-argument; FR stands as written.
-- FR-003: Child can log in and return to their profile across sessions. Priority: must-have
+- FR-003: Child can log in with username and the same three-category picture password and return to their profile across sessions. Priority: must-have
   > Socrates: No counter-argument; FR stands as written.
 
 ### Practice & exercises
@@ -95,12 +111,16 @@ Retention targets (inform success measurement; not MVP ship gates):
   > Socrates: No counter-argument; FR stands as written.
 - FR-006: Child sees a rocket-style visual timer (not a clock) during exercises. Priority: must-have
   > Socrates: No counter-argument; FR stands as written.
+- FR-009: Child can start and complete an addition practice session as a guest, without creating an account or logging in. Guest sessions reuse the timed exercise, rocket timer, streak reward, and last-session summary; guest results are ephemeral and not persisted across sessions. Priority: must-have
+  > Socrates: No counter-argument; FR stands as written.
 
 ### Feedback & progress
 
 - FR-007: Child receives a reward animation after 3 correct answers in a row. Priority: must-have
   > Socrates: No counter-argument; FR stands as written.
 - FR-008: Child can view a last-session summary showing score and time. Priority: must-have
+  > Socrates: No counter-argument; FR stands as written.
+- FR-010: After a guest completes a session and views the summary, the child is offered account creation to save progress; declining keeps them in guest mode. Priority: should-have
   > Socrates: No counter-argument; FR stands as written.
 
 ## Non-Functional Requirements
@@ -121,9 +141,9 @@ Streak-based rewards are the core domain decision that distinguishes numcio from
 
 ## Access Control
 
-- **Model:** Simple login — username plus PIN or picture password. Account is server-backed; no email address required.
-- **Roles:** Flat — every authenticated user is a child player. No parent or admin role in the MVP.
-- **Rationale:** A 7–9 year old can sign in independently without parent email verification; smallest access model that still supports cross-session progress and session summary.
+- **Model:** Simple login — username plus picture password. The password works like a short visual code: at signup the child picks one image from each of three fixed categories (fruit, animal, food). At login they repeat username + the same three picks in the same order. No numeric PIN keypad in MVP. Account is server-backed; no email address required. Login is not required to practice: a child can enter as a guest and complete the core practice loop anonymously (guest results are ephemeral, not persisted across sessions).
+- **Roles:** Flat — two access levels: guest (anonymous, ephemeral practice) and child player (authenticated, progress persisted). No parent or admin role in the MVP.
+- **Rationale:** A 7–9 year old can remember a few favorite images more easily than typed digits; no parent email verification; smallest access model that still supports cross-session progress and session summary.
 
 ## Non-Goals
 

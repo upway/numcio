@@ -43,12 +43,13 @@ export function verifyPicturePassword(triple: string, hash: string): Promise<boo
  * succeeds after the picture password is verified.
  */
 export function deriveInternalPassword(username: string): string {
-  if (!isAuthPepperConfigured()) {
+  const pepper = AUTH_PEPPER;
+  if (!pepper || pepper.length < MIN_PEPPER_LENGTH) {
     // Fail closed: an empty/weak pepper makes the derived password guessable
     // from the public username, bypassing the picture password entirely.
     throw new Error("AUTH_PEPPER is unset or shorter than 32 characters.");
   }
-  return createHmac("sha256", AUTH_PEPPER as string).update(username.trim().toLowerCase()).digest("base64url");
+  return createHmac("sha256", pepper).update(username.trim().toLowerCase()).digest("base64url");
 }
 
 /**

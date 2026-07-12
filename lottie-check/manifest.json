@@ -1,0 +1,12 @@
+﻿{
+    "animations":  [
+                       {
+                           "loop":  false,
+                           "id":  "animation",
+                           "autoplay":  true
+                       }
+                   ],
+    "author":  "numcio",
+    "version":  "1.0",
+    "generator":  "platform-game-animations phase 1"
+}

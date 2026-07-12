@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+
+import { applyAnswer, isAnswerCorrect } from "@/lib/practice/scoring";
+
+describe("applyAnswer", () => {
+  it("increments score and consecutiveCorrect on each correct answer", () => {
+    let state = { score: 0, consecutiveCorrect: 0 };
+
+    state = applyAnswer(state, "5", 2, 3);
+    expect(state).toEqual({ score: 1, consecutiveCorrect: 1, isCorrect: true });
+
+    state = applyAnswer(state, "7", 3, 4);
+    expect(state).toEqual({ score: 2, consecutiveCorrect: 2, isCorrect: true });
+
+    state = applyAnswer(state, "9", 4, 5);
+    expect(state).toEqual({ score: 3, consecutiveCorrect: 3, isCorrect: true });
+  });
+
+  it("resets consecutiveCorrect to 0 on wrong answer without decrementing score", () => {
+    const state = { score: 2, consecutiveCorrect: 2 };
+
+    const result = applyAnswer(state, "99", 3, 4);
+
+    expect(result).toEqual({ score: 2, consecutiveCorrect: 0, isCorrect: false });
+  });
+
+  it("treats non-numeric input as wrong and resets streak", () => {
+    const state = { score: 1, consecutiveCorrect: 1 };
+
+    expect(applyAnswer(state, "", 2, 3)).toEqual({
+      score: 1,
+      consecutiveCorrect: 0,
+      isCorrect: false,
+    });
+
+    expect(applyAnswer(state, "abc", 2, 3)).toEqual({
+      score: 1,
+      consecutiveCorrect: 0,
+      isCorrect: false,
+    });
+  });
+});
+
+describe("isAnswerCorrect", () => {
+  it("accepts trimmed numeric answers matching operand sum", () => {
+    expect(isAnswerCorrect("  8  ", 3, 5)).toBe(true);
+  });
+
+  it("rejects empty and non-numeric values", () => {
+    expect(isAnswerCorrect("", 2, 3)).toBe(false);
+    expect(isAnswerCorrect("five", 2, 3)).toBe(false);
+  });
+});

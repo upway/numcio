@@ -11,7 +11,9 @@ import { SessionSummary } from "@/components/practice/SessionSummary";
 import { StreakReward } from "@/components/practice/StreakReward";
 import { Button } from "@/components/ui/button";
 import { avatarImageUrl } from "@/lib/catalog-assets";
-import { SESSION_DURATION_SECONDS, STREAK_REWARD_THRESHOLD } from "@/lib/practice/constants";
+import { SESSION_DURATION_SECONDS } from "@/lib/practice/constants";
+import { clampSessionDuration } from "@/lib/practice/session-duration";
+import { shouldClearRewardPending, shouldShowStreakReward } from "@/lib/practice/streak-reward";
 import type { LastSessionDTO, PracticeProblemDTO, PracticeSetDTO } from "@/types";
 
 type Phase = "picker" | "session" | "summary";
@@ -48,7 +50,7 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
 
   const persistSession = useCallback(
     async (setId: string, score: number, durationSeconds: number) => {
-      const safeDuration = Math.max(1, Math.min(durationSeconds, SESSION_DURATION_SECONDS));
+      const safeDuration = clampSessionDuration(durationSeconds, SESSION_DURATION_SECONDS);
 
       if (mode === "guest") {
         setCompletedSession({
@@ -123,7 +125,7 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
     const setId = activeSetId;
     const score = session.score;
     const durationSeconds = sessionStartedAt
-      ? Math.max(1, Math.min(SESSION_DURATION_SECONDS, Math.floor((performance.now() - sessionStartedAt) / 1000)))
+      ? clampSessionDuration(Math.floor((performance.now() - sessionStartedAt) / 1000), SESSION_DURATION_SECONDS)
       : SESSION_DURATION_SECONDS;
 
     session.endSession();
@@ -148,11 +150,11 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
 
   useEffect(() => {
     if (phase !== "session") return;
-    if (session.consecutiveCorrect < STREAK_REWARD_THRESHOLD) {
+    if (shouldClearRewardPending(session.consecutiveCorrect)) {
       rewardPendingRef.current = false;
       return;
     }
-    if (session.consecutiveCorrect === STREAK_REWARD_THRESHOLD && !rewardPendingRef.current) {
+    if (shouldShowStreakReward(session.consecutiveCorrect, rewardPendingRef.current)) {
       rewardPendingRef.current = true;
       setShowReward(true);
     }

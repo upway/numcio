@@ -1,0 +1,9 @@
+# generated Supabase types (regenerated via npm run db:types)
+src/lib/database.types.ts
+
+# vendor scripts copied from node_modules
+public/**/*.min.js
+
+dist/
+.astro/
+node_modules/

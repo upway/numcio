@@ -67,8 +67,8 @@ orchestrator updates Status as artifacts appear on disk.
 
 | # | Phase name | Goal (one line) | Risks covered | Test types | Status | Change folder |
 |---|------------|-----------------|---------------|------------|--------|---------------|
-| 1 | Bootstrap + auth critical path | Wire Vitest; protect signup/login API, validation, and cross-user session ownership | #1, #3, #7 | runner setup, unit, API integration | change opened | context/changes/testing-bootstrap-auth-critical-path/ |
-| 2 | Practice session domain | Protect streak, scoring, timer expiry, and session complete API | #2, #4, #5 | unit, API integration | not started | — |
+| 1 | Bootstrap + auth critical path | Wire Vitest; protect signup/login API, validation, and cross-user session ownership | #1, #3, #7 | runner setup, unit, API integration | complete | context/changes/testing-bootstrap-auth-critical-path/ |
+| 2 | Practice session domain | Protect streak, scoring, timer expiry, and session complete API | #2, #4, #5 | unit, API integration | change opened | context/changes/testing-practice-session-domain/ |
 | 3 | Mobile smoke (single viewport) | Prove layout and core flow usable on one phone/tablet viewport | #1, #2 | single-viewport smoke (Chromium mobile emulation) | not started | — |
 | 4 | CI quality gates | Run tests on every PR; document env parity for test-to-prod promotion | #6 | CI workflow, config smoke | not started | — |
 

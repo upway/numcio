@@ -69,7 +69,7 @@ const astroConfig = tseslint.config({
 });
 
 export default tseslint.config(
-  { ignores: ["src/lib/database.types.ts"] },
+  { ignores: ["src/lib/database.types.ts", "10x-cli/**", "public/**/*.min.js"] },
   includeIgnoreFile(gitignorePath),
   baseConfig,
   reactConfig,

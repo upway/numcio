@@ -27,3 +27,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# cursor IDE tooling (local prompts, skills, settings)
+.cursor/

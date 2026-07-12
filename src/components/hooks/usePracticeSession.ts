@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { applyAnswer } from "@/lib/practice/scoring";
 import { shuffleProblems } from "@/lib/practice/shuffle";
 import type { PracticeProblemDTO } from "@/types";
 
@@ -67,22 +68,17 @@ export function usePracticeSession(problems: PracticeProblemDTO[]) {
     (value: string) => {
       if (!isActive || feedback !== null || queue.length === 0) return;
 
-      const trimmed = value.trim();
-      const parsed = Number.parseInt(trimmed, 10);
       const { operand_a: operandA, operand_b: operandB } = queue[index];
+      const result = applyAnswer({ score, consecutiveCorrect }, value, operandA, operandB);
 
-      const isNumeric = trimmed !== "" && !Number.isNaN(parsed);
-      const expected = operandA + operandB;
-      const isCorrect = isNumeric && parsed === expected;
-
-      if (isCorrect) {
-        setScore((s) => s + 1);
-        setConsecutiveCorrect((s) => s + 1);
+      if (result.isCorrect) {
+        setScore(result.score);
+        setConsecutiveCorrect(result.consecutiveCorrect);
         advanceToNext();
         return;
       }
 
-      setConsecutiveCorrect(0);
+      setConsecutiveCorrect(result.consecutiveCorrect);
       setFeedback("wrong");
       feedbackTimerRef.current = setTimeout(() => {
         setFeedback(null);
@@ -90,7 +86,7 @@ export function usePracticeSession(problems: PracticeProblemDTO[]) {
         feedbackTimerRef.current = null;
       }, WRONG_FEEDBACK_MS);
     },
-    [isActive, feedback, queue, index, advanceToNext],
+    [isActive, feedback, queue, index, score, consecutiveCorrect, advanceToNext],
   );
 
   const currentProblem = queue[index] ?? null;

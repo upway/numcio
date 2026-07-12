@@ -80,6 +80,14 @@ create policy "child_profiles_update_own"
   using (id = auth.uid())
   with check (id = auth.uid());
 
+-- keep updated_at current on every UPDATE
+create extension if not exists moddatetime schema extensions;
+
+create trigger child_profiles_set_updated_at
+  before update on public.child_profiles
+  for each row
+  execute function extensions.moddatetime (updated_at);
+
 -- ---------------------------------------------------------------------------
 -- practice_sets — MVP addition only
 -- ---------------------------------------------------------------------------

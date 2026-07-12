@@ -1,0 +1,149 @@
+---
+project: numcio
+version: 1
+status: draft
+created: 2026-06-27
+updated: 2026-07-11
+prd_version: 2
+main_goal: speed
+top_blocker: time
+---
+
+# Roadmap: numcio
+
+> Derived from `context/foundation/prd.md` (v1) + auto-researched codebase baseline.
+> Edit-in-place; archive when superseded.
+> Slices below are listed in dependency order. The "At a glance" table is the index.
+
+## Vision recap
+
+Children in grades 1–3 lose motivation on worksheets and generic math drills. numcio closes that gap with age-specific gamification — progress feedback, reward loops, and child-friendly flows so kids can practice addition without an adult at every step. The product wedge — the one trait that, if removed, makes numcio indistinguishable from a generic drill app — is streak-based micro-rewards delivered mid-session based on consecutive correct answers, not merely recording scores at the end.
+
+## North star
+
+**S-02: Complete timed addition session with rewards and summary** — Delivers US-01 end-to-end and proves the core hypothesis: a 7–9 year old will finish a timed addition session because it feels like play, not homework.
+
+> The north star here means the smallest end-to-end slice whose successful delivery would prove the core product hypothesis — placed as early as prerequisites allow because everything else only matters if this works.
+
+## At a glance
+
+| ID | Change ID | Outcome (user can …) | Prerequisites | PRD refs | Linear | Status |
+|---|---|---|---|---|---|---|
+| F-01 | child-domain-schema | (foundation) child profile, practice set seed, and session tables migrated in Supabase | — | FR-001, FR-004, FR-008 | — | ready |
+| S-01 | child-picture-password-account | sign up with username and a three-image password (fruit + animal + food), pick a static avatar, and log in across sessions | F-01 | FR-001, FR-002, FR-003 | [NUM-5](https://linear.app/numcio/issue/NUM-5) | done |
+| S-02 | addition-practice-session | select addition-up-to-10, finish a timed exercise with rocket timer, earn a 3-in-a-row reward, and see a last-session summary | S-01 | US-01, FR-004, FR-005, FR-006, FR-007, FR-008 | [NUM-6](https://linear.app/numcio/issue/NUM-6) | done |
+| S-03 | guest-practice-session | start and finish a full timed addition session as a guest (no signup or login), then be offered account creation to save progress | F-01, S-02 | US-02, FR-009, FR-010, FR-004, FR-005, FR-006, FR-007, FR-008 | — | ready |
+| S-04 | platform-game-animations | see a game-like rocket timer with start, flight, and landing phases during practice, powered by a shared animation library reused for streak rewards and future UI motion | S-02 | FR-006, FR-007 | — | proposed |
+
+## Baseline
+
+What's already in place in the codebase as of `2026-06-27` (auto-researched + user-confirmed).
+Foundations below assume these are present and do NOT re-scaffold them.
+
+- **Frontend:** present — Astro 6 SSR + React 19, Tailwind 4, file routing in `src/pages/`, shadcn/ui partial (`src/components/ui/button.tsx`)
+- **Backend / API:** partial — Astro SSR + `src/middleware.ts`; auth POST routes only in `src/pages/api/auth/`
+- **Data:** absent — Supabase client wired (`src/lib/supabase.ts`); no migrations, domain schema, or seed data
+- **Auth:** partial — Supabase email/password + cookie sessions present (`src/lib/supabase.ts`, `src/middleware.ts`); username + picture-password child model from PRD not implemented
+- **Deploy / infra:** partial — Cloudflare Workers config (`wrangler.jsonc`) + CI lint/build (`.github/workflows/ci.yml`); production auto-deploy not wired
+- **Observability:** partial — Cloudflare Workers observability flag only; no app-level logging or error tracking
+
+## Foundations
+
+### F-01: Child domain schema
+
+- **Outcome:** (foundation) Supabase migrations landed for child profiles (username, picture-password hash, avatar), a seeded addition-up-to-10 practice set, and session results storage — minimal tables only, not a complete data layer
+- **Change ID:** child-domain-schema
+- **PRD refs:** FR-001, FR-004, FR-008
+- **Unlocks:** S-01, S-02
+- **Prerequisites:** —
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** Data baseline is absent; landing schema first lets S-01 and S-02 plan against real tables instead of inventing storage mid-slice — kept minimal so downstream slices still integrate through user-facing flows
+- **Status:** ready
+
+## Slices
+
+### S-01: Child picture-password account
+
+- **Outcome:** user can sign up with username and a three-image picture password (one pick each from fruit, animal, and food categories), pick a static avatar, and log in with the same image sequence across sessions
+- **Change ID:** child-picture-password-account
+- **PRD refs:** FR-001, FR-002, FR-003
+- **Prerequisites:** F-01
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** Baseline auth is email/password; this slice replaces the access model and wires signup/login UI against F-01 profile tables — sequenced before S-02 because US-01 step 2 requires child login
+- **Status:** done
+- **Linear:** [NUM-5](https://linear.app/numcio/issue/NUM-5)
+
+### S-02: Addition practice session
+
+- **Outcome:** user can select the addition-up-to-10 practice set, complete a timed exercise with a rocket-style visual timer, receive a reward animation after 3 correct answers in a row, and view a last-session summary showing score and time
+- **Change ID:** addition-practice-session
+- **PRD refs:** US-01, FR-004, FR-005, FR-006, FR-007, FR-008
+- **Prerequisites:** S-01
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:**
+  - What duration and problem count define the timed exercise for addition-up-to-10? — Owner: user. Block: no.
+- **Risk:** Highest integration risk — gamification UX (rocket timer, streak animation) on top of F-01 practice/session tables; placed after S-01 so the child account exists before the practice loop
+- **Status:** done
+- **Linear:** [NUM-6](https://linear.app/numcio/issue/NUM-6)
+
+### S-03: Guest practice session
+
+- **Outcome:** user can open numcio without signing up or logging in, choose to practice as a guest, complete the full addition-up-to-10 timed session (rocket timer, 3-in-a-row reward, last-session summary), and afterward be offered account creation to save progress
+- **Change ID:** guest-practice-session
+- **PRD refs:** US-02, FR-009, FR-010, FR-004, FR-005, FR-006, FR-007, FR-008
+- **Prerequisites:** F-01, S-02
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** Reuses the S-02 session loop without the login gate; the load-bearing work is entry routing and running/scoring a session with no `child_id` (ephemeral, not persisted) plus a post-summary signup prompt — placed after S-02 so the timed loop already exists to expose guest-first
+- **Status:** ready
+
+### S-04: Platform game animations
+
+- **Outcome:** user sees a game-like rocket timer with distinct start, flight, and landing animations during practice — not a static icon sliding on a progress bar — and the platform adopts a shared animation library that can power streak rewards, session transitions, and other child-friendly motion elsewhere
+- **Change ID:** platform-game-animations
+- **PRD refs:** FR-006, FR-007
+- **Prerequisites:** S-02
+- **Parallel with:** S-03
+- **Blockers:** —
+- **Unknowns:**
+  - Which animation library best fits Astro SSR + React islands, child-friendly game motion, and Cloudflare Workers bundle size? — Owner: team. Block: no.
+  - Should rocket motion be sprite-based, vector (Lottie/Rive), or procedural (GSAP/Motion)? — Owner: team. Block: no.
+- **Risk:** Current rocket timer and streak reward use minimal CSS transitions; upgrading to a dedicated motion library raises bundle weight and asset-pipeline work — sequenced after S-02 so the practice loop exists to animate against, and parallel with S-03 so guest flow is not blocked on polish
+- **Status:** proposed
+
+## Backlog Handoff
+
+| Roadmap ID | Change ID | Suggested issue title | Linear | Ready for `/10x-plan` | Notes |
+|---|---|---|---|---|---|
+| F-01 | child-domain-schema | Supabase migrations: child profiles, practice set seed, session results | — | yes | Run `/10x-plan child-domain-schema` first |
+| S-01 | child-picture-password-account | Child signup/login with username, three-image password, and static avatar | [NUM-5](https://linear.app/numcio/issue/NUM-5) | no | Blocked on F-01 completing |
+| S-02 | addition-practice-session | Timed addition session with rocket timer, streak reward, and summary | [NUM-6](https://linear.app/numcio/issue/NUM-6) | no | Blocked on S-01 completing |
+| S-03 | guest-practice-session | Guest (no-account) timed addition session with post-session signup prompt | — | yes | Prereqs F-01 + S-02 done; run `/10x-plan guest-practice-session` |
+| S-04 | platform-game-animations | Game-like rocket timer (start/fly/land) + shared animation library for platform motion | — | no | Blocked on S-02 done; run `/10x-plan platform-game-animations` after guest slice or in parallel |
+
+## Open Roadmap Questions
+
+None inherited from PRD (`## Open Questions` empty at v1). Per-slice unknowns above are non-blocking for planning.
+
+## Parked
+
+- **Subtraction and multiplication** — Why parked: PRD §Non-Goals; addition-only proves the core loop first — [NUM-7](https://linear.app/numcio/issue/NUM-7)
+- **Challenge / competition system** — Why parked: PRD §Non-Goals — [NUM-8](https://linear.app/numcio/issue/NUM-8)
+- **Avatar unlock progression** — Why parked: PRD §Non-Goals; static avatar only in MVP — [NUM-9](https://linear.app/numcio/issue/NUM-9)
+- **Parent dashboard or admin panel** — Why parked: PRD §Non-Goals — [NUM-10](https://linear.app/numcio/issue/NUM-10)
+- **Leaderboards and rankings** — Why parked: PRD §Non-Goals — [NUM-11](https://linear.app/numcio/issue/NUM-11)
+- **Social sharing / multi-user features** — Why parked: PRD §Non-Goals — [NUM-12](https://linear.app/numcio/issue/NUM-12)
+- **Native mobile apps** — Why parked: PRD §Non-Goals; browser-only v1 — [NUM-13](https://linear.app/numcio/issue/NUM-13)
+- **AI-generated problems or tutoring** — Why parked: PRD §Non-Goals — [NUM-15](https://linear.app/numcio/issue/NUM-15)
+- **Production auto-deploy wiring** — Why parked: local dev sufficient for MVP validation; deploy skeleton exists in baseline — [NUM-14](https://linear.app/numcio/issue/NUM-14)
+
+## Done
+
+- **S-02: user can select the addition-up-to-10 practice set, complete a timed exercise with a rocket-style visual timer, receive a reward animation after 3 correct answers in a row, and view a last-session summary showing score and time** — Archived 2026-06-28 → `context/archive/2026-06-28-addition-practice-session/`. Lesson: —.
+- **S-01: user can sign up with username and a three-image picture password (one pick each from fruit, animal, and food categories), pick a static avatar, and log in with the same image sequence across sessions** — Archived 2026-06-28 → `context/archive/2026-06-28-child-picture-password-account/`. Lesson: —.
