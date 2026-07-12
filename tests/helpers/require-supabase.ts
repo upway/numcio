@@ -3,6 +3,23 @@ import { AUTH_PEPPER, SUPABASE_KEY, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_URL } fr
 export const SUPABASE_SKIP_MESSAGE = "Start local Supabase: npx supabase start && npx supabase db reset";
 
 const MIN_PEPPER_LENGTH = 32;
+const LOCAL_HOSTNAMES = new Set(["127.0.0.1", "localhost", "[::1]"]);
+
+function isLocalSupabaseUrl(url: string): boolean {
+  try {
+    return LOCAL_HOSTNAMES.has(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
+
+function assertLocalSupabaseUrl(url: string | undefined): void {
+  if (!url || !isLocalSupabaseUrl(url)) {
+    throw new Error(
+      `Integration tests require local Supabase (127.0.0.1 or localhost). Refusing remote URL: ${url ?? "(unset)"}`,
+    );
+  }
+}
 
 function hasRequiredEnv(): boolean {
   return Boolean(
@@ -31,7 +48,7 @@ async function isSupabaseReachable(): Promise<boolean> {
 
 /** True when all four env vars are set and local Supabase responds. */
 export async function isSupabaseAvailable(): Promise<boolean> {
-  if (!hasRequiredEnv()) {
+  if (!hasRequiredEnv() || !SUPABASE_URL || !isLocalSupabaseUrl(SUPABASE_URL)) {
     return false;
   }
 
@@ -40,7 +57,13 @@ export async function isSupabaseAvailable(): Promise<boolean> {
 
 /** Throw when integration prerequisites are missing — callers should skip tests. */
 export async function requireSupabase(): Promise<void> {
-  if (!hasRequiredEnv() || !(await isSupabaseReachable())) {
+  if (!hasRequiredEnv()) {
+    throw new Error(SUPABASE_SKIP_MESSAGE);
+  }
+
+  assertLocalSupabaseUrl(SUPABASE_URL);
+
+  if (!(await isSupabaseReachable())) {
     throw new Error(SUPABASE_SKIP_MESSAGE);
   }
 }

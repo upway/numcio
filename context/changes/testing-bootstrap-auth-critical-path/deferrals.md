@@ -31,3 +31,11 @@ Sign-in returns the same generic error string for unknown username and wrong pic
 Sign-up returns `"That name is already taken. Pick another."` when a username is already registered (`src/pages/api/auth/signup.ts`). Usernames are treated as public identifiers.
 
 Risk #7 in the test plan targets **sign-in** parity only. Sign-up enumeration is an accepted product risk until a future auth hardening change.
+
+## Integration test runner (Vitest watch mode)
+
+**Status:** Documented limitation; no code change planned.
+
+`setupIntegration()` caches DB reset + fixture seeding for the Vitest process lifetime (`tests/setup/integration.ts`). **Watch mode** (`vitest` without `run`) reuses that cached state — integration tests may flake or pass with stale data.
+
+**Requirement:** Run integration tests via `npm run test:integration` or `npm run test:run` (one-shot `vitest run`), not interactive watch, when you need a clean local database.
