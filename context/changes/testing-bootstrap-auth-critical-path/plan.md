@@ -81,6 +81,8 @@ Install Vitest, wire Astro `getViteConfig()`, env bootstrap for `astro:env/serve
 
 **Contract**: Call `setGetEnv` from `astro/env/setup` before test modules load, using `loadEnv` from Vite with mode `test`.
 
+**Addendum (impl-review Phase 1)**: Shipped with a custom `parseEnvFile()` in `vitest.setup.ts` instead of Vite `loadEnv` — importing `vite` breaks Vitest SSR prebundle; behavior is equivalent for `.env.test` / `.env.test.local`.
+
 #### 4. Test environment file
 
 **File**: `.env.test` (new, committed with local Supabase placeholder keys) and `.env.test.local` (gitignored override)
@@ -341,25 +343,25 @@ No database migrations. Fixture children are ephemeral — `db reset` wipes them
 
 #### Automated
 
-- [x] 1.1 `npm run test:run` exits 0 with at least one passing test
-- [x] 1.2 `npm run lint` passes
-- [x] 1.3 `npx astro sync` succeeds
+- [x] 1.1 `npm run test:run` exits 0 with at least one passing test — 172c51d
+- [x] 1.2 `npm run lint` passes — 172c51d
+- [x] 1.3 `npx astro sync` succeeds — 172c51d
 
 #### Manual
 
-- [x] 1.4 Vitest inherits `@/` alias without manual config
-- [x] 1.5 `.env.test` documents all four env vars
+- [x] 1.4 Vitest inherits `@/` alias without manual config — 172c51d
+- [x] 1.5 `.env.test` documents all four env vars — 172c51d
 
 ### Phase 2: Unit Tests (Tier A)
 
 #### Automated
 
-- [ ] 2.1 `npm run test:unit` passes all validator and child-auth tests
-- [ ] 2.2 `npm run lint` passes
+- [x] 2.1 `npm run test:unit` passes all validator and child-auth tests
+- [x] 2.2 `npm run lint` passes
 
 #### Manual
 
-- [ ] 2.3 Unit suite completes in under 5 seconds without Supabase
+- [x] 2.3 Unit suite completes in under 5 seconds without Supabase
 
 ### Phase 3: Integration Fixtures + Helpers
 
