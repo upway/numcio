@@ -306,24 +306,24 @@ No schema or data migration. Pure function extraction is refactor-only; no API c
 
 #### Automated
 
-- [x] 1.1 `npm run test:unit` passes with scoring, duration, streak-reward, and rocket-phases tests
-- [x] 1.2 `npm run lint` passes
-- [x] 1.3 `npm run test:run` passes
+- [x] 1.1 `npm run test:unit` passes with scoring, duration, streak-reward, and rocket-phases tests — d7a7a2c
+- [x] 1.2 `npm run lint` passes — d7a7a2c
+- [x] 1.3 `npm run test:run` passes — d7a7a2c
 
 #### Manual
 
-- [x] 1.4 Manual `/practice` answer submit behavior unchanged after hook extraction
+- [x] 1.4 Manual `/practice` answer submit behavior unchanged after hook extraction — d7a7a2c
 
 ### Phase 2: API Integration Extensions (Guest Ephemerality + Validation Edges)
 
 #### Automated
 
-- [ ] 2.1 `npm run test:integration` passes with row-count and validation edge tests
-- [ ] 2.2 `npm run lint` passes
+- [x] 2.1 `npm run test:integration` passes with row-count and validation edge tests
+- [x] 2.2 `npm run lint` passes
 
 #### Manual
 
-- [ ] 2.3 Integration tests skip cleanly when Supabase is not running
+- [x] 2.3 Integration tests skip cleanly when Supabase is not running
 
 ### Phase 3: Guest Client Contracts + Cookbook
 
