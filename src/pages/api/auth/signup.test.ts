@@ -1,10 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
-import {
-  CHILD_A_AVATAR_ID,
-  CHILD_A_PICTURES,
-  CHILD_A_USERNAME,
-} from "../../../../tests/fixtures/constants";
+import { CHILD_A_AVATAR_ID, CHILD_A_PICTURES, CHILD_A_USERNAME } from "../../../../tests/fixtures/constants";
 import { extractCookies, parseRedirectError, postForm } from "../../../../tests/helpers/container";
 import { isSupabaseAvailable } from "../../../../tests/helpers/require-supabase";
 import { setupIntegration } from "../../../../tests/setup/integration";

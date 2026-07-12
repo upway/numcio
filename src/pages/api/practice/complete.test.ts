@@ -1,16 +1,9 @@
-import { createServerClient, parseCookieHeader } from "@supabase/ssr";
 import { beforeAll, describe, expect, it } from "vitest";
-import { SUPABASE_KEY, SUPABASE_URL } from "astro:env/server";
 
-import type { Database } from "@/lib/database.types";
-
-import {
-  CHILD_A_PICTURES,
-  CHILD_A_USERNAME,
-  PRACTICE_SET_ID,
-} from "../../../../tests/fixtures/constants";
+import { CHILD_A_PICTURES, CHILD_A_USERNAME, PRACTICE_SET_ID } from "../../../../tests/fixtures/constants";
 import { postJson } from "../../../../tests/helpers/container";
 import { isSupabaseAvailable } from "../../../../tests/helpers/require-supabase";
+import { createSsrClientFromCookies } from "../../../../tests/helpers/ssr-client-from-cookies";
 import { getSeededChildren, setupIntegration, signInChild } from "../../../../tests/setup/integration";
 import * as completeEndpoint from "./complete";
 
@@ -21,20 +14,6 @@ const VALID_BODY = {
   score: 8,
   duration_seconds: 120,
 };
-
-function createSsrClientFromCookies(cookieHeader: string) {
-  return createServerClient<Database>(SUPABASE_URL, SUPABASE_KEY, {
-    cookies: {
-      getAll() {
-        return parseCookieHeader(cookieHeader).map(({ name, value }) => ({
-          name,
-          value: value ?? "",
-        }));
-      },
-      setAll() {},
-    },
-  });
-}
 
 describe.skipIf(!supabaseUp)("POST /api/practice/complete", () => {
   beforeAll(async () => {
