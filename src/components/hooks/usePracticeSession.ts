@@ -18,6 +18,7 @@ export function usePracticeSession(problems: PracticeProblemDTO[]) {
   const [answerValue, setAnswerValue] = useState("");
   const [isActive, setIsActive] = useState(false);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isSubmittingRef = useRef(false);
 
   const clearFeedbackTimer = useCallback(() => {
     if (feedbackTimerRef.current) {
@@ -38,6 +39,7 @@ export function usePracticeSession(problems: PracticeProblemDTO[]) {
     setConsecutiveCorrect(0);
     setFeedback(null);
     setAnswerValue("");
+    isSubmittingRef.current = false;
     setIsActive(true);
   }, [problems, clearFeedbackTimer]);
 
@@ -45,6 +47,7 @@ export function usePracticeSession(problems: PracticeProblemDTO[]) {
     clearFeedbackTimer();
     setFeedback(null);
     setAnswerValue("");
+    isSubmittingRef.current = false;
     setIsActive(false);
   }, [clearFeedbackTimer]);
 
@@ -66,7 +69,9 @@ export function usePracticeSession(problems: PracticeProblemDTO[]) {
 
   const submitAnswer = useCallback(
     (value: string) => {
-      if (!isActive || feedback !== null || queue.length === 0) return;
+      if (!isActive || feedback !== null || queue.length === 0 || isSubmittingRef.current) return;
+
+      isSubmittingRef.current = true;
 
       const { operand_a: operandA, operand_b: operandB } = queue[index];
       const result = applyAnswer({ score, consecutiveCorrect }, value, operandA, operandB);
@@ -75,6 +80,9 @@ export function usePracticeSession(problems: PracticeProblemDTO[]) {
         setScore(result.score);
         setConsecutiveCorrect(result.consecutiveCorrect);
         advanceToNext();
+        queueMicrotask(() => {
+          isSubmittingRef.current = false;
+        });
         return;
       }
 
@@ -84,6 +92,7 @@ export function usePracticeSession(problems: PracticeProblemDTO[]) {
         setFeedback(null);
         setAnswerValue("");
         feedbackTimerRef.current = null;
+        isSubmittingRef.current = false;
       }, WRONG_FEEDBACK_MS);
     },
     [isActive, feedback, queue, index, score, consecutiveCorrect, advanceToNext],

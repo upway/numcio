@@ -12,6 +12,7 @@ import { StreakReward } from "@/components/practice/StreakReward";
 import { Button } from "@/components/ui/button";
 import { avatarImageUrl } from "@/lib/catalog-assets";
 import { SESSION_DURATION_SECONDS } from "@/lib/practice/constants";
+import { buildEphemeralSession, shouldCallCompleteApi } from "@/lib/practice/guest-session";
 import { clampSessionDuration } from "@/lib/practice/session-duration";
 import { shouldClearRewardPending, shouldShowStreakReward } from "@/lib/practice/streak-reward";
 import type { LastSessionDTO, PracticeProblemDTO, PracticeSetDTO } from "@/types";
@@ -52,12 +53,8 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
     async (setId: string, score: number, durationSeconds: number) => {
       const safeDuration = clampSessionDuration(durationSeconds, SESSION_DURATION_SECONDS);
 
-      if (mode === "guest") {
-        setCompletedSession({
-          score,
-          duration_seconds: safeDuration,
-          completed_at: new Date().toISOString(),
-        });
+      if (!shouldCallCompleteApi(mode)) {
+        setCompletedSession(buildEphemeralSession(score, safeDuration, new Date().toISOString()));
         setSaveFailed(false);
         pendingSaveRef.current = null;
         return true;

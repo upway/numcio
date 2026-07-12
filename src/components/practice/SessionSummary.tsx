@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { GUEST_SIGNUP_HREF } from "@/lib/practice/guest-session";
 
 type SessionMode = "guest" | "child";
 
@@ -59,7 +60,7 @@ export function SessionSummary({
         </Button>
         {mode === "guest" && (
           <a
-            href="/auth/signup"
+            href={GUEST_SIGNUP_HREF}
             className="inline-flex min-h-12 min-w-40 items-center justify-center rounded-lg border border-white/20 bg-white/10 px-4 text-lg font-medium text-white transition-colors hover:bg-white/20"
           >
             Sign up to save progress

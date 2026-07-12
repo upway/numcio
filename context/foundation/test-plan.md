@@ -136,9 +136,19 @@ TBD — see §3 Phase 1. Pattern: integration via Astro Container API or direct 
 
 TBD — see §3 Phase 1. Pattern: picture-password signup/login denial/regression; cross-user session insert blocked.
 
-### 6.6 Per-rollout-phase notes
+### 6.6 Practice session domain (Phase 2 rollout)
 
-(none yet)
+Shipped in `context/changes/testing-practice-session-domain/`. Protects risks #2, #4, #5.
+
+**Unit tests** — colocated under `src/lib/practice/*.test.ts` (`scoring`, `session-duration`, `streak-reward`, `rocket-phases`, `guest-session`). Run with `npm run test:unit`. Pure helpers are extracted from hooks/orchestration (`usePracticeSession`, `PracticeApp`) so logic is testable without React or `@testing-library/react`.
+
+**Extraction pattern** — move streak/scoring, duration clamp, reward eligibility, and guest-vs-child persistence into `src/lib/practice/`; hooks and components delegate to these functions. Oracles come from test-plan risk response guidance (e.g. third consecutive correct triggers reward once; duration floor is 1 second), not from re-reading implementation literals alone.
+
+**Integration tests** — extend `src/pages/api/practice/complete.test.ts` via existing `setupIntegration` + `signInChild` fixtures. Guest ephemerality: count `practice_sessions` via admin client before/after unauthenticated POST; expect 401 and unchanged row count (not just status check). Validation edges: `score: 0` + `duration_seconds: 1` accepted; `duration_seconds: 0` rejected.
+
+**Guest client contracts** — `guest-session.ts` encodes `shouldCallCompleteApi`, `buildEphemeralSession`, and `GUEST_SIGNUP_HREF`; unit-tested without browser.
+
+**Deferrals** — mobile viewport smoke, reward-during-wrong-answer UI, and `StreakReward` copy drift: see `context/changes/testing-practice-session-domain/deferrals.md`.
 
 ## 7. What We Deliberately Don't Test
 

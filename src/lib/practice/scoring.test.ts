@@ -39,6 +39,22 @@ describe("applyAnswer", () => {
       isCorrect: false,
     });
   });
+
+  it("rejects partial numeric strings and decimals", () => {
+    const state = { score: 2, consecutiveCorrect: 2 };
+
+    expect(applyAnswer(state, "12abc", 3, 4)).toEqual({
+      score: 2,
+      consecutiveCorrect: 0,
+      isCorrect: false,
+    });
+
+    expect(applyAnswer(state, "5.7", 2, 3)).toEqual({
+      score: 2,
+      consecutiveCorrect: 0,
+      isCorrect: false,
+    });
+  });
 });
 
 describe("isAnswerCorrect", () => {

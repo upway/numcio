@@ -318,21 +318,21 @@ No schema or data migration. Pure function extraction is refactor-only; no API c
 
 #### Automated
 
-- [x] 2.1 `npm run test:integration` passes with row-count and validation edge tests
-- [x] 2.2 `npm run lint` passes
+- [x] 2.1 `npm run test:integration` passes with row-count and validation edge tests — d57ed64
+- [x] 2.2 `npm run lint` passes — d57ed64
 
 #### Manual
 
-- [x] 2.3 Integration tests skip cleanly when Supabase is not running
+- [x] 2.3 Integration tests skip cleanly when Supabase is not running — d57ed64
 
 ### Phase 3: Guest Client Contracts + Cookbook
 
 #### Automated
 
-- [ ] 3.1 `npm run test:unit` passes including guest-session tests
-- [ ] 3.2 `npm run test:run` passes
-- [ ] 3.3 `npm run lint` passes
+- [x] 3.1 `npm run test:unit` passes including guest-session tests
+- [x] 3.2 `npm run test:run` passes
+- [x] 3.3 `npm run lint` passes
 
 #### Manual
 
-- [ ] 3.4 Guest summary CTA links to `/auth/signup` without query params; child persist still works
+- [x] 3.4 Guest summary CTA links to `/auth/signup` without query params; child persist still works
