@@ -356,37 +356,37 @@ No database migrations. Fixture children are ephemeral — `db reset` wipes them
 
 #### Automated
 
-- [x] 2.1 `npm run test:unit` passes all validator and child-auth tests
-- [x] 2.2 `npm run lint` passes
+- [x] 2.1 `npm run test:unit` passes all validator and child-auth tests — 6c729da
+- [x] 2.2 `npm run lint` passes — 6c729da
 
 #### Manual
 
-- [x] 2.3 Unit suite completes in under 5 seconds without Supabase
+- [x] 2.3 Unit suite completes in under 5 seconds without Supabase — 6c729da
 
 ### Phase 3: Integration Fixtures + Helpers
 
 #### Automated
 
-- [ ] 3.1 `npm run test:integration` runs without error (skip OK if Supabase down)
-- [ ] 3.2 `npm run lint` passes
-- [ ] 3.3 `npm run test:unit` still passes
+- [x] 3.1 `npm run test:integration` runs without error (skip OK if Supabase down)
+- [x] 3.2 `npm run lint` passes
+- [x] 3.3 `npm run test:unit` still passes
 
 #### Manual
 
-- [ ] 3.4 `seedTestChildren` creates two `child_profiles` rows in Studio
-- [ ] 3.5 Integration suite skips with actionable message when Supabase is down
+- [x] 3.4 `seedTestChildren` creates two `child_profiles` rows in Studio
+- [x] 3.5 Integration suite skips with actionable message when Supabase is down
 
 ### Phase 4: API Integration Tests (Tier B)
 
 #### Automated
 
-- [ ] 4.1 `npm run test:run` passes all tests with local Supabase running
-- [ ] 4.2 `npm run test:unit` passes without Supabase
-- [ ] 4.3 `npm run lint` passes
-- [ ] 4.4 `npm run build` passes
+- [x] 4.1 `npm run test:run` passes all tests with local Supabase running
+- [x] 4.2 `npm run test:unit` passes without Supabase
+- [x] 4.3 `npm run lint` passes
+- [x] 4.4 `npm run build` passes
 
 #### Manual
 
-- [ ] 4.5 Sign-in error param identical for unknown user vs wrong password
-- [ ] 4.6 Cross-user RLS insert blocked; only child A sessions in Studio
-- [ ] 4.7 `deferrals.md` complete and linked
+- [x] 4.5 Sign-in error param identical for unknown user vs wrong password
+- [x] 4.6 Cross-user RLS insert blocked; only child A sessions in Studio
+- [x] 4.7 `deferrals.md` complete and linked

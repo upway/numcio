@@ -6,5 +6,6 @@ export default getViteConfig({
     environment: "node",
     setupFiles: ["./vitest.setup.ts"],
     include: ["src/**/*.test.ts", "tests/**/*.test.ts"],
+    fileParallelism: false,
   },
 });
