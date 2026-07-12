@@ -1,8 +1,7 @@
 ---
 change_id: testing-practice-session-domain
 title: Practice session domain test rollout (Phase 2)
-status: implementing
-created: 2026-07-12
+status: implemented
 updated: 2026-07-12
 archived_at: null
 ---

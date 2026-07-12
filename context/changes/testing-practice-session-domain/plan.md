@@ -329,10 +329,10 @@ No schema or data migration. Pure function extraction is refactor-only; no API c
 
 #### Automated
 
-- [x] 3.1 `npm run test:unit` passes including guest-session tests
-- [x] 3.2 `npm run test:run` passes
-- [x] 3.3 `npm run lint` passes
+- [x] 3.1 `npm run test:unit` passes including guest-session tests — 4d6ff61
+- [x] 3.2 `npm run test:run` passes — 4d6ff61
+- [x] 3.3 `npm run lint` passes — 4d6ff61
 
 #### Manual
 
-- [x] 3.4 Guest summary CTA links to `/auth/signup` without query params; child persist still works
+- [x] 3.4 Guest summary CTA links to `/auth/signup` without query params; child persist still works — 4d6ff61
