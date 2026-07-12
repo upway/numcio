@@ -380,13 +380,13 @@ No database migrations. Fixture children are ephemeral — `db reset` wipes them
 
 #### Automated
 
-- [x] 4.1 `npm run test:run` passes all tests with local Supabase running
-- [x] 4.2 `npm run test:unit` passes without Supabase
-- [x] 4.3 `npm run lint` passes
-- [x] 4.4 `npm run build` passes
+- [x] 4.1 `npm run test:run` passes all tests with local Supabase running — 26210bc
+- [x] 4.2 `npm run test:unit` passes without Supabase — 26210bc
+- [x] 4.3 `npm run lint` passes — 26210bc
+- [x] 4.4 `npm run build` passes — 26210bc
 
 #### Manual
 
-- [x] 4.5 Sign-in error param identical for unknown user vs wrong password
-- [x] 4.6 Cross-user RLS insert blocked; only child A sessions in Studio
-- [x] 4.7 `deferrals.md` complete and linked
+- [x] 4.5 Sign-in error param identical for unknown user vs wrong password — 26210bc
+- [x] 4.6 Cross-user RLS insert blocked; only child A sessions in Studio — 26210bc
+- [x] 4.7 `deferrals.md` complete and linked — 26210bc

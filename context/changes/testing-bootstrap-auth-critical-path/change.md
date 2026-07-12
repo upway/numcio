@@ -1,7 +1,7 @@
 ---
 change_id: testing-bootstrap-auth-critical-path
 title: Bootstrap + auth critical path test rollout (Phase 1)
-status: implementing
+status: implemented
 created: 2026-07-12
 updated: 2026-07-12
 archived_at: null
