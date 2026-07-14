@@ -214,26 +214,26 @@ Not applicable. No schema or data migration.
 
 #### Automated
 
-- [x] 1.1 Unit tests pass: `npm run test:unit`
-- [x] 1.2 Full test run passes: `npm run test:run`
-- [x] 1.3 Linting passes: `npm run lint`
+- [x] 1.1 Unit tests pass: `npm run test:unit` — abfb965
+- [x] 1.2 Full test run passes: `npm run test:run` — abfb965
+- [x] 1.3 Linting passes: `npm run lint` — abfb965
 
 #### Manual
 
-- [x] 1.4 Timer expiry still shows ~5 min on summary after Phase 1 wiring (no behavioral regression)
+- [x] 1.4 Timer expiry still shows ~5 min on summary after Phase 1 wiring (no behavioral regression) — abfb965
 
 ### Phase 2: Stop Button UI
 
 #### Automated
 
-- [x] 2.1 Linting passes: `npm run lint`
-- [x] 2.2 Unit tests still pass: `npm run test:unit`
+- [x] 2.1 Linting passes: `npm run lint` — abfb965
+- [x] 2.2 Unit tests still pass: `npm run test:unit` — abfb965
 
 #### Manual
 
-- [x] 2.3 Child mode: Stop early → summary shows correct score and partial elapsed time → Play again works
-- [x] 2.4 Guest mode: Stop early → ephemeral summary + signup CTA, no errors
-- [x] 2.5 Stop works during streak reward animation
-- [x] 2.6 Stop works during wrong-answer feedback
-- [x] 2.7 Mobile viewport (390px): Stop tappable, answer input not obscured
-- [x] 2.8 Timer expiry regression: natural end still shows ~5 min duration
+- [x] 2.3 Child mode: Stop early → summary shows correct score and partial elapsed time → Play again works — abfb965
+- [x] 2.4 Guest mode: Stop early → ephemeral summary + signup CTA, no errors — abfb965
+- [x] 2.5 Stop works during streak reward animation — abfb965
+- [x] 2.6 Stop works during wrong-answer feedback — abfb965
+- [x] 2.7 Mobile viewport (390px): Stop tappable, answer input not obscured — abfb965
+- [x] 2.8 Timer expiry regression: natural end still shows ~5 min duration — abfb965

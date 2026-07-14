@@ -1,7 +1,7 @@
 ---
 change_id: practice-session-stop
 title: Practice session stop
-status: implementing
+status: implemented
 created: 2026-07-14
 updated: 2026-07-14
 archived_at: null
