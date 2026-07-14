@@ -30,3 +30,8 @@ pnpm-debug.log*
 
 # cursor IDE tooling (local prompts, skills, settings)
 .cursor/
+
+# playwright
+playwright-report/
+test-results/
+tests/e2e/.e2e-ready
