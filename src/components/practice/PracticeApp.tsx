@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { avatarImageUrl } from "@/lib/catalog-assets";
 import { SESSION_DURATION_SECONDS } from "@/lib/practice/constants";
 import { buildEphemeralSession, shouldCallCompleteApi } from "@/lib/practice/guest-session";
-import { clampSessionDuration } from "@/lib/practice/session-duration";
+import { clampSessionDuration, computeSessionDuration } from "@/lib/practice/session-duration";
 import { shouldClearRewardPending, shouldShowStreakReward } from "@/lib/practice/streak-reward";
 import type { LastSessionDTO, PracticeProblemDTO, PracticeSetDTO } from "@/types";
 
@@ -122,7 +122,7 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
     const setId = activeSetId;
     const score = session.score;
     const durationSeconds = sessionStartedAt
-      ? clampSessionDuration(Math.floor((performance.now() - sessionStartedAt) / 1000), SESSION_DURATION_SECONDS)
+      ? computeSessionDuration(sessionStartedAt, performance.now(), SESSION_DURATION_SECONDS)
       : SESSION_DURATION_SECONDS;
 
     session.endSession();
@@ -213,7 +213,7 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
           exit="exit"
           transition={phaseTransition}
         >
-          <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-8 pb-24">
             <RocketTimer durationSeconds={SESSION_DURATION_SECONDS} elapsedSeconds={timer.elapsedSeconds} />
             <PracticeSession
               currentProblem={session.currentProblem}
@@ -228,6 +228,22 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
               isActive={session.isActive && !timer.isExpired}
               hasProblems={problems.length > 0}
             />
+          </div>
+          <div className="fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-slate-950/90 px-4 py-3 backdrop-blur-sm">
+            <div className="mx-auto flex max-w-3xl justify-center">
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                className="min-h-12 min-w-32 border-white/20 bg-white/10 text-lg text-white hover:bg-white/20 hover:text-white"
+                aria-label="Stop session"
+                onClick={() => {
+                  void finishSession();
+                }}
+              >
+                Stop
+              </Button>
+            </div>
           </div>
           <StreakReward visible={showReward} onComplete={handleRewardComplete} />
         </m.div>
