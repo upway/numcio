@@ -3,7 +3,7 @@ project: numcio
 version: 1
 status: draft
 created: 2026-06-27
-updated: 2026-07-11
+updated: 2026-07-14
 prd_version: 2
 main_goal: speed
 top_blocker: time
@@ -34,6 +34,7 @@ Children in grades 1–3 lose motivation on worksheets and generic math drills. 
 | S-02 | addition-practice-session | select addition-up-to-10, finish a timed exercise with rocket timer, earn a 3-in-a-row reward, and see a last-session summary | S-01 | US-01, FR-004, FR-005, FR-006, FR-007, FR-008 | [NUM-6](https://linear.app/numcio/issue/NUM-6) | done |
 | S-03 | guest-practice-session | start and finish a full timed addition session as a guest (no signup or login), then be offered account creation to save progress | F-01, S-02 | US-02, FR-009, FR-010, FR-004, FR-005, FR-006, FR-007, FR-008 | — | ready |
 | S-04 | platform-game-animations | see a game-like rocket timer with start, flight, and landing phases during practice, powered by a shared animation library reused for streak rewards and future UI motion | S-02 | FR-006, FR-007 | — | proposed |
+| S-05 | practice-session-stop | stop a timed practice session at any time via a **Stop** button and see the same last-session summary (score, elapsed time) as when the rocket timer expires | S-02 | US-01, FR-005, FR-008 | — | ready |
 
 ## Baseline
 
@@ -117,6 +118,18 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Risk:** Current rocket timer and streak reward use minimal CSS transitions; upgrading to a dedicated motion library raises bundle weight and asset-pipeline work — sequenced after S-02 so the practice loop exists to animate against, and parallel with S-03 so guest flow is not blocked on polish
 - **Status:** proposed
 
+### S-05: Practice session stop
+
+- **Outcome:** user can end a timed practice session at any point during the exercise by tapping **Stop** — not only when the rocket timer runs out — and see the same last-session summary (score and elapsed time) as a natural session end; child and guest modes both supported
+- **Change ID:** practice-session-stop
+- **PRD refs:** US-01, FR-005, FR-008
+- **Prerequisites:** S-02
+- **Parallel with:** S-03, S-04
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** Low — reuses existing `finishSession` persistence and summary transition; main work is a always-visible in-session control and touch-friendly placement on narrow viewports
+- **Status:** ready
+
 ## Backlog Handoff
 
 | Roadmap ID | Change ID | Suggested issue title | Linear | Ready for `/10x-plan` | Notes |
@@ -126,6 +139,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 | S-02 | addition-practice-session | Timed addition session with rocket timer, streak reward, and summary | [NUM-6](https://linear.app/numcio/issue/NUM-6) | no | Blocked on S-01 completing |
 | S-03 | guest-practice-session | Guest (no-account) timed addition session with post-session signup prompt | — | yes | Prereqs F-01 + S-02 done; run `/10x-plan guest-practice-session` |
 | S-04 | platform-game-animations | Game-like rocket timer (start/fly/land) + shared animation library for platform motion | — | no | Blocked on S-02 done; run `/10x-plan platform-game-animations` after guest slice or in parallel |
+| S-05 | practice-session-stop | **Stop** button to end a timed practice session early with same summary as timer expiry | — | yes | Prereq S-02 done; run `/10x-new practice-session-stop` then `/10x-plan` |
 
 ## Open Roadmap Questions
 

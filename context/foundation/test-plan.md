@@ -6,21 +6,21 @@
 >
 > Refresh: re-run `/10x-test-plan --refresh` when stale (see §8).
 >
-> Last updated: 2026-07-12
+> Last updated: 2026-07-14
 
 ## 1. Strategy
 
 Tests follow three non-negotiable principles for this project:
 
 1. **Cost × signal.** The cheapest test that gives a real signal for the
-   risk wins. Do not promote to e2e because e2e "feels safer." Do not put a
+  risk wins. Do not promote to e2e because e2e "feels safer." Do not put a
    vision model on top of a deterministic visual diff that already catches
    the regression.
 2. **User concerns are first-class evidence.** Risks anchored in "the
-   team is worried about X, and the failure would surface somewhere in
-   <area>" carry the same weight as PRD lines or hot-spot data.
-3. **Risks are scenarios, not code locations.** This plan documents *what
-   could fail* and *why we believe it's likely* — drawn from documents,
+  team is worried about X, and the failure would surface somewhere in
+   " carry the same weight as PRD lines or hot-spot data.
+3. **Risks are scenarios, not code locations.** This plan documents _what
+  could fail_ and *why we believe it's likely* — drawn from documents,
    interview, and codebase *signal* (churn, structure, test base). It does
    NOT claim to know which line owns the failure. That knowledge is
    produced by `/10x-research` during each rollout phase. If the plan and
@@ -37,27 +37,35 @@ terms, not test names. The Source column cites the *evidence that surfaced
 this risk* — never a specific file as "where the failure lives" (that is
 research's job, see §1 principle #3).
 
-| # | Risk (failure scenario) | Impact | Likelihood | Source (evidence — not anchor) |
-|---|-------------------------|--------|------------|--------------------------------|
-| 1 | Child cannot sign up or log in on a phone or tablet — layout breaks, touch targets too small, or picture-password flow fails without a clear error | High | High | PRD NFR (touch-friendly, ages 7–9); interview Q1, Q3; hot-spot dir `src/components/auth` (13 commits/30d) |
-| 2 | Timed practice session is awkward or broken on smartphone — answer input, timer, or summary unusable in portrait | High | High | PRD US-01, FR-005–008; interview Q1; hot-spot dir `src/components/practice` (23 commits/30d) |
-| 3 | Logged-in child completes a session but results attach to another account or are readable cross-user (authentication without authorization) | High | Medium | PRD access control; abuse lens (IDOR); hot-spot dir `src/pages/api` (7 commits/30d); archive S-01 plan (RLS reliance) |
-| 4 | Streak reward fires at wrong threshold, never fires, or session score/duration saved incorrectly on timer expiry | High | Medium | PRD business logic (3-in-a-row); roadmap north star S-02; hot-spot dir `src/components/practice` |
-| 5 | Guest session data persists when it should stay ephemeral, or guest-to-signup offer loses in-session progress | High | Medium | PRD US-02, FR-009/010; roadmap S-03 ready |
-| 6 | Change promoted test-to-prod breaks auth or DB access — env or schema mismatch surfaces only after deploy | High | Medium | interview Q3; tech-stack (Cloudflare + Supabase); CI lint+build only today |
-| 7 | Picture-password login brute-forced or username enumerated via distinguishable error responses | Medium | Medium | abuse lens; archive S-01 plan (rate-limiting deferred) |
+
+| #   | Risk (failure scenario)                                                                                                                                                                                                                                    | Impact | Likelihood | Source (evidence — not anchor)                                                                                                                                             |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Child cannot sign up or log in on a phone or tablet — layout breaks, touch targets too small, or picture-password flow fails without a clear error                                                                                                         | High   | High       | PRD NFR (touch-friendly, ages 7–9); interview Q1, Q3; hot-spot dir `src/components/auth` (13 commits/30d)                                                                  |
+| 2   | **Child cannot start or finish a timed practice session** — catalog fails to load (e.g. no DB connection), **Start** stays disabled or picker empty on **any** browser/viewport; or answer input, timer, and summary break once in session (mobile layout) | High   | High       | PRD US-01, FR-005–008; interview Q1; hot-spot dir `src/components/practice` (23 commits/30d); user concern: session start blocked before any answers — not mobile-specific |
+| 3   | Logged-in child completes a session but results attach to another account or are readable cross-user (authentication without authorization)                                                                                                                | High   | Medium     | PRD access control; abuse lens (IDOR); hot-spot dir `src/pages/api` (7 commits/30d); archive S-01 plan (RLS reliance)                                                      |
+| 4   | Streak reward fires at wrong threshold, never fires, or session score/duration saved incorrectly on timer expiry                                                                                                                                           | High   | Medium     | PRD business logic (3-in-a-row); roadmap north star S-02; hot-spot dir `src/components/practice`                                                                           |
+| 5   | Guest session data persists when it should stay ephemeral, or guest-to-signup offer loses in-session progress                                                                                                                                              | High   | Medium     | PRD US-02, FR-009/010; roadmap S-03 ready                                                                                                                                  |
+| 6   | Change promoted test-to-prod breaks auth or DB access — env or schema mismatch surfaces only after deploy                                                                                                                                                  | High   | Medium     | interview Q3; tech-stack (Cloudflare + Supabase); CI lint+build only today                                                                                                 |
+| 7   | Picture-password login brute-forced or username enumerated via distinguishable error responses                                                                                                                                                             | Medium | Medium     | abuse lens; archive S-01 plan (rate-limiting deferred)                                                                                                                     |
+
+
+
 
 ### Risk Response Guidance
 
-| Risk | What would prove protection | Must challenge | Context `/10x-research` must ground | Likely cheapest layer | Anti-pattern to avoid |
-|------|-----------------------------|----------------|--------------------------------------|-----------------------|-----------------------|
-| #1 | Child can complete signup and login on a narrow viewport; invalid picture sequence returns the same generic error as wrong username | Desktop manual test implies mobile works | Auth API routes, validation schema, mobile layout breakpoints | API integration + one mobile viewport smoke (not browser matrix) | Desktop-only signup page snapshot |
-| #2 | Child can submit answers, see rocket progress, and reach summary on mobile viewport | CSS looks fine on devtools resize | Session state machine, timer behaviour, input handling | Unit tests on session hook logic + one mobile smoke on `/practice` | Full Playwright matrix per browser |
-| #3 | Child A cannot POST session completion for child B; API rejects or RLS blocks cross-user insert | Middleware auth check implies row-level ownership | Complete-session API, RLS policies, session cookie shape | Integration test with two fixture users | Mock Supabase so RLS never runs |
-| #4 | Exactly 3 consecutive correct answers trigger reward once; timer expiry persists score ≥ 0 and duration ≥ 1s | Streak counter UI matches logic | Streak threshold constant, wrong-answer reset, timer expiry path | Unit tests on streak/scoring pure functions | Assert reward component CSS class without testing count logic |
-| #5 | Guest session leaves no DB row; signup prompt does not require prior persisted guest id | Guest flag in URL is enough | Guest vs auth routing, complete API when unauthenticated | Integration: guest complete returns ephemeral; no insert | Test guest flow only in browser without API assertion |
-| #6 | Build and test pass in CI; required env vars documented; migration/schema assumptions explicit | Local Supabase equals prod schema | CI secrets, deploy plan, migration state | CI job running vitest + build; config smoke script | E2e against real prod |
-| #7 | Repeated failed logins do not leak whether username exists; no unbounded tries without throttle plan | Generic error message is enough | Error response shapes, any rate limit | API contract test on error body sameness | Security theatre test with no assertion on response parity |
+
+| Risk | What would prove protection                                                                                                                                                                                                                               | Must challenge                                                                         | Context `/10x-research` must ground                                                                 | Likely cheapest layer                                                                                                      | Anti-pattern to avoid                                                                          |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| #1   | Child can complete signup and login on a narrow viewport; invalid picture sequence returns the same generic error as wrong username                                                                                                                       | Desktop manual test implies mobile works                                               | Auth API routes, validation schema, mobile layout breakpoints                                       | API integration + one mobile viewport smoke (not browser matrix)                                                           | Desktop-only signup page snapshot                                                              |
+| #2   | **First (all browsers):** logged-in child sees seeded practice set with enabled **Start** and enters session on **desktop and mobile** Chromium (DB-backed catalog loaded). **Then (mobile):** can submit answers, see rocket progress, and reach summary | Vitest logic green implies Start works; desktop manual pass implies mobile Start works | Practice page SSR catalog load, picker → session transition, session state machine, timer behaviour | Unit tests on session hook logic + one **practice-start** e2e on desktop **and** mobile + one mobile-only in-session smoke | Full Playwright matrix; mobile-only session start; skipping Start and jumping to timer/summary |
+| #3   | Child A cannot POST session completion for child B; API rejects or RLS blocks cross-user insert                                                                                                                                                           | Middleware auth check implies row-level ownership                                      | Complete-session API, RLS policies, session cookie shape                                            | Integration test with two fixture users                                                                                    | Mock Supabase so RLS never runs                                                                |
+| #4   | Exactly 3 consecutive correct answers trigger reward once; timer expiry persists score ≥ 0 and duration ≥ 1s                                                                                                                                              | Streak counter UI matches logic                                                        | Streak threshold constant, wrong-answer reset, timer expiry path                                    | Unit tests on streak/scoring pure functions                                                                                | Assert reward component CSS class without testing count logic                                  |
+| #5   | Guest session leaves no DB row; signup prompt does not require prior persisted guest id                                                                                                                                                                   | Guest flag in URL is enough                                                            | Guest vs auth routing, complete API when unauthenticated                                            | Integration: guest complete returns ephemeral; no insert                                                                   | Test guest flow only in browser without API assertion                                          |
+| #6   | Build and test pass in CI; required env vars documented; migration/schema assumptions explicit                                                                                                                                                            | Local Supabase equals prod schema                                                      | CI secrets, deploy plan, migration state                                                            | CI job running vitest + build; config smoke script                                                                         | E2e against real prod                                                                          |
+| #7   | Repeated failed logins do not leak whether username exists; no unbounded tries without throttle plan                                                                                                                                                      | Generic error message is enough                                                        | Error response shapes, any rate limit                                                               | API contract test on error body sameness                                                                                   | Security theatre test with no assertion on response parity                                     |
+
+
+
 
 ## 3. Phased Rollout
 
@@ -65,12 +73,16 @@ Each row is a discrete rollout phase that will open its own change folder
 via `/10x-new`. Status moves left-to-right through the values below; the
 orchestrator updates Status as artifacts appear on disk.
 
-| # | Phase name | Goal (one line) | Risks covered | Test types | Status | Change folder |
-|---|------------|-----------------|---------------|------------|--------|---------------|
-| 1 | Bootstrap + auth critical path | Wire Vitest; protect signup/login API, validation, and cross-user session ownership | #1, #3, #7 | runner setup, unit, API integration | complete | context/changes/testing-bootstrap-auth-critical-path/ |
-| 2 | Practice session domain | Protect streak, scoring, timer expiry, and session complete API | #2, #4, #5 | unit, API integration | change opened | context/changes/testing-practice-session-domain/ |
-| 3 | Mobile smoke (single viewport) | Prove layout and core flow usable on one phone/tablet viewport | #1, #2 | single-viewport smoke (Chromium mobile emulation) | not started | — |
-| 4 | CI quality gates | Run tests on every PR; document env parity for test-to-prod promotion | #6 | CI workflow, config smoke | not started | — |
+
+| #   | Phase name                     | Goal (one line)                                                                                               | Risks covered | Test types                                                             | Status      | Change folder                                         |
+| --- | ------------------------------ | ------------------------------------------------------------------------------------------------------------- | ------------- | ---------------------------------------------------------------------- | ----------- | ----------------------------------------------------- |
+| 1   | Bootstrap + auth critical path | Wire Vitest; protect signup/login API, validation, and cross-user session ownership                           | #1, #3, #7    | runner setup, unit, API integration                                    | complete    | context/changes/testing-bootstrap-auth-critical-path/ |
+| 2   | Practice session domain        | Protect streak, scoring, timer expiry, and session complete API                                               | #2, #4, #5    | unit, API integration                                                  | complete    | context/changes/testing-practice-session-domain/      |
+| 3   | Mobile smoke (single viewport) | Prove child can **start** practice on desktop **and** mobile browser; complete in-session flow on mobile only | #1, #2        | e2e smoke (desktop + mobile Chromium for Start; mobile for in-session) | planned     | context/changes/testing-mobile-smoke-single-viewport/ |
+| 4   | CI quality gates               | Run tests on every PR; document env parity for test-to-prod promotion                                         | #6            | CI workflow, config smoke                                              | not started | —                                                     |
+
+
+
 
 ## 4. Stack
 
@@ -79,13 +91,15 @@ The classic test base for this project. AI-native tools (if any) carry a
 Recommendations in this section must be grounded in local manifests/configs
 plus the MCP/tools actually exposed in the current session.
 
-| Layer | Tool | Version | Notes |
-|-------|------|---------|-------|
-| unit + integration | Vitest | TBD | none yet — see §3 Phase 1; Astro `getViteConfig()` per official docs |
-| API mocking | MSW | TBD | none yet — see §3 Phase 1; mock at HTTP edge only |
-| e2e | Playwright | TBD | none yet — see §3 Phase 3; single mobile viewport only, not browser matrix |
-| accessibility | axe-core | TBD | optional after Phase 3 if mobile smoke misses touch-target gaps |
-| AI-native | none | n/a | not justified under cost × signal for this rollout |
+
+| Layer              | Tool       | Version | Notes                                                                                                                                                   |
+| ------------------ | ---------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| unit + integration | Vitest     | TBD     | none yet — see §3 Phase 1; Astro `getViteConfig()` per official docs                                                                                    |
+| API mocking        | MSW        | TBD     | none yet — see §3 Phase 1; mock at HTTP edge only                                                                                                       |
+| e2e                | Playwright | TBD     | Phase 3 — Chromium on **desktop (1280×720) + mobile (iPhone 13)** for session **Start**; mobile only for in-session layout smoke. Not a browser matrix. |
+| accessibility      | axe-core   | TBD     | optional after Phase 3 if mobile smoke misses touch-target gaps                                                                                         |
+| AI-native          | none       | n/a     | not justified under cost × signal for this rollout                                                                                                      |
+
 
 **Stack grounding tools (current session):**
 
@@ -94,21 +108,27 @@ plus the MCP/tools actually exposed in the current session.
 - Runtime/browser: Playwright MCP not in current session — Phase 3 may add Playwright as devDependency; not used for browser matrix
 - Provider/platform: Cloudflare docs MCP ready; GitHub Actions CI present (lint+build only); checked: 2026-07-12
 
+
+
 ## 5. Quality Gates
 
 The full set of gates that must pass before a change reaches production.
 "Required for §3 Phase N" means the gate is enforced once that rollout
 phase lands; before that, the gate is `planned`.
 
-| Gate | Where | Required? | Catches |
-|------|-------|-----------|---------|
-| lint + typecheck | local + CI | required | syntactic / type drift |
-| unit + integration | local + CI | required after §3 Phase 4 | logic regressions in auth and practice domain |
-| e2e on critical flows | CI on PR | required after §3 Phase 3 | broken mobile practice path (single viewport) |
-| post-edit hook | local (agent loop) | not planned | — |
-| visual diff (deterministic) | CI on PR | not planned | animation quality is manual review + bundle check |
-| multimodal visual review | CI on PR | not planned | — |
-| pre-prod smoke | between merge + prod | planned after §3 Phase 4 | env/schema mismatch on test-to-prod promotion |
+
+| Gate                        | Where                | Required?                 | Catches                                                                         |
+| --------------------------- | -------------------- | ------------------------- | ------------------------------------------------------------------------------- |
+| lint + typecheck            | local + CI           | required                  | syntactic / type drift                                                          |
+| unit + integration          | local + CI           | required after §3 Phase 4 | logic regressions in auth and practice domain                                   |
+| e2e on critical flows       | CI on PR             | required after §3 Phase 3 | blocked practice **Start** (desktop + mobile) and broken mobile in-session path |
+| post-edit hook              | local (agent loop)   | not planned               | —                                                                               |
+| visual diff (deterministic) | CI on PR             | not planned               | animation quality is manual review + bundle check                               |
+| multimodal visual review    | CI on PR             | not planned               | —                                                                               |
+| pre-prod smoke              | between merge + prod | planned after §3 Phase 4  | env/schema mismatch on test-to-prod promotion                                   |
+
+
+
 
 ## 6. Cookbook Patterns
 
@@ -126,7 +146,36 @@ API route tests live under `src/pages/api/**/*.test.ts`; shared fixtures and hel
 
 ### 6.3 Adding an e2e test
 
-TBD — see §3 Phase 3. Single mobile viewport smoke on `/practice` critical path only.
+Shipped in `context/changes/testing-mobile-smoke-single-viewport/`. Chromium e2e on **two viewports**: desktop (1280×720) and mobile (iPhone 13). Auth sign-in smoke is mobile-only (#1). **Primary practice oracle (**`practice-start`**):** after login, seeded catalog visible, **Start** enabled, click enters session — runs on **desktop and mobile** (DB/SSR path is viewport-agnostic). **Secondary (**`practice-mobile`**):** answer → rocket → clock → summary — mobile only.
+
+**Local run (step by step):**
+
+1. `npm run test:e2e:supabase` — start local Supabase and reset/seed the database (Docker required; same prerequisite as integration tests).
+2. `npm run test:e2e:browsers` — one-time (or after Playwright upgrade) Chromium install.
+3. `npm run test:e2e` — Playwright global setup seeds fixture children via `tests/scripts/seed-playwright-database.mjs`, starts `astro dev`, runs specs under `tests/e2e/*.spec.ts`.
+
+**First run is slow:** global setup runs `supabase db reset` (~~30–60s), then the first browser hit to~~ `/auth/signin` ~~cold-compiles the Astro route (~~30–120s). Later tests are much faster.
+
+**Recommended flow (Windows — avoids 5 min dev-server teardown hang):**
+
+```text
+# Terminal 1
+npm run dev
+
+# Terminal 2
+npm run test:e2e:seed
+npm run test:e2e:auth-mobile:fast
+```
+
+The `:fast` script skips re-seeding and expects an external dev server (`E2E_EXTERNAL_DEV=1`). Playwright-started `astro dev` on Windows can hang ~5 min on exit even when all tests pass.
+
+Equivalent raw commands: `npx supabase start && npx supabase db reset`, then `npx playwright install chromium`, then `npm run test:e2e`.
+
+**Env:** `.env.test` (and optional `.env.test.local`) — same four Supabase vars as integration tests. Without Supabase, global setup marks the suite skipped with an actionable message (not a hang).
+
+**Patterns:** Reuse `tests/e2e/helpers/auth.ts` for browser login and picture-picker taps; use `page.clock` for practice session expiry (do not wait real 300s). Assert **visible DOM text** for auth errors (`GENERIC_ERROR` from `tests/fixtures/constants.ts`) — do not re-parse API redirect oracles already covered in Vitest.
+
+**Anti-pattern:** Duplicating API integration assertions in the browser layer.
 
 ### 6.4 Adding a test for a new API endpoint
 
@@ -160,9 +209,11 @@ contributors should respect these unless the underlying assumption changes.
 - **Picture-password account recovery** — product gap by design (PRD non-goals); no recovery flow exists to regression-test. Re-evaluate if recovery is added to PRD. (Source: Phase 2 interview Q1, PRD non-goals.)
 - **Generated TypeScript types from Supabase** — generator is the oracle; do not mirror generated types in assertions. Re-evaluate if hand-edited types diverge from generator output.
 
+
+
 ## 8. Freshness Ledger
 
-- Strategy (§1–§5) last reviewed: 2026-07-12
+- Strategy (§1–§5) last reviewed: 2026-07-14
 - Stack versions last verified: 2026-07-12
 - AI-native tool references last verified: 2026-07-12
 
@@ -172,3 +223,4 @@ Refresh (`/10x-test-plan --refresh`) when:
 - a recommended tool's `checked:` date is older than three months,
 - the project's tech stack changes (new framework, new test runner),
 - §7 negative-space no longer matches what the team believes.
+

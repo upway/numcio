@@ -11,6 +11,12 @@ import { requireSupabase } from "../helpers/require-supabase";
 let seededChildren: SeededChildren | undefined;
 let setupPromise: Promise<SeededChildren> | undefined;
 
+/** Clear cached setup state — used by Playwright global seed between runs. */
+export function resetIntegrationState(): void {
+  seededChildren = undefined;
+  setupPromise = undefined;
+}
+
 export function resetDatabase(): void {
   execSync("npx supabase db reset", {
     cwd: process.cwd(),

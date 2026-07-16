@@ -429,14 +429,14 @@ No schema changes. Playwright is devDependency only — no production bundle imp
 
 #### Automated
 
-- [x] 4.1 `npm run test:e2e -- practice-mobile` passes with Supabase (mobile only)
-- [x] 4.2 `npm run test:e2e` full suite passes
-- [x] 4.3 `npm run lint` passes
-- [x] 4.4 `npm run build` passes
+- [x] 4.1 `npm run test:e2e -- practice-mobile` passes with Supabase (mobile only) — a6d9e41
+- [x] 4.2 `npm run test:e2e` full suite passes — a6d9e41
+- [x] 4.3 `npm run lint` passes — a6d9e41
+- [x] 4.4 `npm run build` passes — a6d9e41
 
 #### Manual
 
-- [x] 4.5 Headed mobile run — no rocket clipping on 390px; summary without real 300s wait
+- [x] 4.5 Headed mobile run — no rocket clipping on 390px; summary without real 300s wait — a6d9e41
 
 ### Phase 5: Cookbook, Deferrals, and Test-Plan Sync
 

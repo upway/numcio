@@ -26,12 +26,12 @@ Ground rollout Phase 3 of `context/foundation/test-plan.md`.
 **Risks to verify:**
 
 - **#1** — Child can sign up and log in on a narrow viewport; invalid picture sequence returns the same generic error as wrong username (sign-in).
-- **#2** — Child can submit answers, see rocket progress, and reach summary on mobile viewport.
+- **#2** — **Primary (desktop + mobile):** logged-in child can **start** a practice session — seeded catalog visible, **Start** enabled, session phase entered. **Secondary (mobile):** submit answers, see rocket progress, reach summary.
 
 **Risk response guidance to verify:**
 
 - **#1**: Prove signup/login usable on narrow viewport + sign-in error parity in the browser; challenge "desktop manual test implies mobile works"; avoid desktop-only snapshot.
-- **#2**: Prove answer submit → rocket progress → summary on one mobile viewport; challenge "CSS looks fine on devtools resize"; avoid full Playwright browser matrix.
+- **#2**: **First** prove seeded catalog → enabled **Start** → session phase on **desktop and mobile** Chromium (DB/SSR path — viewport-agnostic). **Then** mobile-only answer → rocket → summary; avoid full browser matrix.
 
 **Hot-spot directories (likelihood evidence, not anchors):** `src/components/auth`, `src/components/practice`.
 
@@ -46,8 +46,9 @@ Phases 1–2 shipped a complete **Vitest** foundation (unit + API integration) b
 - Auth UI lives at `/auth/signin` and `/auth/signup` with 44px picture-picker targets but ~36px submit button; no responsive layout beyond `max-w-md` card.
 - Browser smoke must prove picture picking, form POST, redirect error display, and touch usability at one narrow viewport.
 
-**Risk #2 — logic protected, layout unproven:**
+**Risk #2 — session start unproven in browser on desktop or mobile (highest priority), in-session logic protected:**
 
+- **Top failure:** Child logged in but **cannot start** on **any** browser — `/practice` SSR loads catalog from Supabase; empty/unreachable DB → empty picker or disabled **Start** on desktop and mobile alike (`practice.astro`, `PracticeApp.tsx`).
 - Streak, scoring, timer, guest ephemerality covered by `src/lib/practice/*.test.ts` and `complete.test.ts`.
 - No React/component/e2e tests for `PracticeApp`, `RocketTimer`, or `AnswerInput`.
 - Session duration is **300s** — reaching summary in smoke requires Playwright clock mocking, not real-time wait.
@@ -147,7 +148,8 @@ From `context/changes/testing-bootstrap-auth-critical-path/plan.md:34` — mobil
 | #1 API error parity | Integration tests  | Browser: signup + login + visible generic error for wrong password vs unknown user |
 | #1 mobile layout    | Nothing            | One viewport: picture grid tappable, error banner visible                          |
 | #2 domain logic     | Unit + integration | —                                                                                  |
-| #2 mobile flow      | Nothing            | One viewport: Start → answer → score → clock → summary + rocket bar visible        |
+| #2 session start    | Nothing            | **Desktop + mobile:** seeded catalog visible; **Start** enabled; click → session phase (primary #2 oracle) |
+| #2 in-session flow  | Nothing            | **Mobile only:** answer → score → clock → summary + rocket bar visible (secondary)                         |
 
 **Anti-patterns to avoid:**
 
