@@ -2,14 +2,14 @@
 
 ## Overview
 
-Add the project's first **browser-layer** safety net: Playwright with Chromium mobile emulation at one viewport, covering test-plan risks **#1** (auth usable on narrow viewport + sign-in error parity visible in UI) and **#2** (practice answer → rocket progress → summary on mobile). Builds on Phases 1–2 Vitest/API coverage without duplicating API oracles.
+Add the project's first **browser-layer** safety net: Playwright with Chromium on **desktop and mobile** viewports, covering test-plan risks **#1** (auth usable on narrow viewport + sign-in error parity visible in UI) and **#2** (practice usable in browser). For **#2**, the **most important** failure is a logged-in child who **cannot start** a practice session on **any** browser — e.g. DB unreachable so the SSR catalog is empty, **Start** stays disabled, or the picker never advances to the session phase. Session **Start** must be proven on **desktop and mobile**; in-session layout flow (answer → rocket → summary) remains **mobile-only**.
 
 ## Current State Analysis
 
 - Vitest unit + integration tests ship for auth API (#7 parity) and practice domain logic (#2, #4, #5).
 - **No Playwright** dependency, config, or e2e script (`package.json:15-18`).
 - Auth UI at `/auth/signin`, `/auth/signup` with 44px picture targets; errors via redirect query param → `ServerError`.
-- Practice at `/practice` — 300s session (`constants.ts:1`); summary requires timer expiry; rocket bar is `aria-hidden`.
+- Practice at `/practice` — catalog and problems load **SSR from Supabase** (`practice.astro`); empty catalog → no enabled **Start** or "No practice sets available yet." Child cannot begin without a DB-backed seed.
 - Fixture oracle: `tests/fixtures/constants.ts` (`testa` credentials, `GENERIC_ERROR`).
 - Integration seeding via `tests/setup/integration.ts` — needs Playwright `globalSetup` adapter.
 - §6.3 cookbook TBD; mobile smoke deferred in `testing-practice-session-domain/deferrals.md:19-23`.
@@ -19,14 +19,16 @@ Add the project's first **browser-layer** safety net: Playwright with Chromium m
 Developers can run `npm run test:e2e` locally (with Supabase + dev server) and get:
 
 1. **Auth smoke** at iPhone 13 viewport: browser login with seeded `testa`; visible generic error for wrong password and unknown username (byte-identical text); picture picker tappable.
-2. **Practice smoke** at same viewport: authenticated child starts set, submits correct answer, sees score update and rocket bar, clock-advances to session expiry, reaches **Session complete!** summary.
-3. **Cookbook §6.3** documents e2e patterns, viewport, env prerequisites, and clock mocking.
-4. **Deferrals** for out-of-scope items (signup happy path optional, axe-core, CI wiring).
+2. **Practice session start (primary #2 risk, desktop + mobile):** authenticated child lands on `/practice` on **both** desktop Chromium (1280×720) and iPhone 13 — seeded set title visible, **Start** enabled, click enters session (`Your answer` / problem visible). Proves DB-backed SSR catalog on normal browser **and** mobile.
+3. **Practice in-session flow (secondary #2, mobile only):** submit correct answer, see score update and rocket bar, clock-advance to session expiry, reach **Session complete!** summary.
+4. **Cookbook §6.3** documents e2e patterns, viewports, env prerequisites, and clock mocking.
+5. **Deferrals** for out-of-scope items (signup happy path optional, axe-core, CI wiring, simulating mid-run DB outage in browser).
 
 ### Key Discoveries:
 
 - API sign-in parity already proven — e2e asserts **visible DOM text**, not redirect parsing (`signin.test.ts:53-77`).
 - Sign-up uses distinct error messages for invalid pictures — #1 smoke focuses **sign-in** parity per test-plan wording.
+- Practice catalog is **server-rendered** — browser smoke is the cheapest proof that login + Supabase seed → visible, clickable **Start** on **desktop and mobile** (Vitest does not cover SSR picker; failure is not mobile-specific).
 - No `data-testid` in practice components — use role/label selectors (`AnswerInput.tsx:33`, `SessionSummary.tsx:47`).
 - `signInChild()` is Container-based — browser tests use form fill with same slugs from `CHILD_A_PICTURES`.
 - CI does not run tests yet (Phase 4) — e2e is local-only with skip message when Supabase unavailable.
@@ -44,11 +46,23 @@ Developers can run `npm run test:e2e` locally (with Supabase + dev server) and g
 
 ## Implementation Approach
 
-Four phases: (1) bootstrap Playwright with single device profile and shared seed hook; (2) auth mobile smoke spec; (3) practice mobile smoke with clock mock; (4) cookbook + deferrals. Reuse fixture constants as oracles; extract shared browser helpers (`tests/e2e/helpers/`) mirroring integration patterns without importing Container API into browser context.
+Four phases: (1) bootstrap Playwright with **desktop + mobile** Chromium projects and shared seed hook; (2) auth mobile smoke spec; (3) practice **session start** on both viewports, then mobile-only in-session smoke with clock mock; (4) cookbook + deferrals. Reuse fixture constants as oracles; extract shared browser helpers (`tests/e2e/helpers/`) mirroring integration patterns without importing Container API into browser context.
 
 ## Critical Implementation Details
 
-**Clock mocking for practice summary:** Install Playwright clock before navigating to `/practice` session phase, then fast-forward past `SESSION_DURATION_SECONDS` (300) plus buffer so `useSessionTimer` expiry fires. Do not wait real time.
+**Session start is the primary #2 oracle (viewport-agnostic):** `/practice` loads `practice_sets` and `practice_problems` in `practice.astro` during SSR. If Supabase is down or unseeded, the picker shows empty/disabled **Start** on **desktop and mobile alike**. Run the same session-start assertions in **both** Playwright projects before any mobile-only in-session steps:
+
+1. Seeded set title visible (from integration seed / `PRACTICE_SET_SLUG` catalog).
+2. **Start** button enabled (`problems.length > 0`).
+3. Click **Start** → session phase visible (`getByLabel('Your answer')` or operand label).
+
+Extract shared steps to `tests/e2e/helpers/practice-start.ts` (e.g. `assertCanStartPracticeSession(page)`) so `practice-start.spec.ts` stays DRY across projects.
+
+Only after session start passes on **both** viewports should `practice-mobile.spec.ts` install the clock and exercise answer → rocket → summary (mobile project only).
+
+**Failure mode (document, do not fully automate in Phase 3):** When catalog is empty, child mode shows muted "No practice sets available yet." (weaker than guest `role="alert"` banner). Simulating live DB outage mid-session is deferred — happy-path e2e with seeded Supabase is the protection signal.
+
+**Clock mocking for practice summary:** Install Playwright clock **after** session start, then fast-forward past `SESSION_DURATION_SECONDS` (300) plus buffer so `useSessionTimer` expiry fires. Do not wait real time.
 
 **Supabase prerequisite:** E2e `globalSetup` calls the same reset/seed path as integration (`resetDatabase` + `seedTestChildren` + catalog verify). Skip entire e2e suite with actionable message when `requireSupabase()` fails — mirror integration gating.
 
@@ -80,7 +94,8 @@ Install Playwright, add config with iPhone 13 device preset, `webServer` for `as
 
 **Contract**:
 
-- `projects`: one project using `devices['iPhone 13']` (390×844).
+- `projects`: **`desktop-chromium`** — Chromium, viewport 1280×720 (normal browser); runs bootstrap + `practice-start` specs. **`mobile-chromium`** — `devices['iPhone 13']` (390×844); runs all specs including auth-mobile and practice-mobile.
+- Restrict `auth-mobile.spec.ts` to mobile project only (layout risk #1). Restrict `practice-mobile.spec.ts` to mobile project only (in-session layout). `practice-start.spec.ts` runs on **both** projects.
 - `webServer`: `npm run dev`, reuse existing server if running, timeout sufficient for Astro cold start.
 - `globalSetup`: path to setup file that runs `setupIntegration()` or equivalent reset/seed once per run.
 - `testDir`: `tests/e2e`.
@@ -176,33 +191,85 @@ Do **not** duplicate Vitest redirect parsing — assert user-visible banner via 
 
 ---
 
-## Phase 3: Practice Mobile Smoke (Risk #2)
+## Phase 3: Practice Session Start — Desktop + Mobile (Risk #2 primary)
 
 ### Overview
 
-Prove authenticated child can answer, see score/rocket UI, and reach summary on mobile viewport using clock mock.
+**Primary #2 risk — all browsers:** Prove authenticated child can **start** a practice session on **desktop Chromium and mobile Chromium**. DB-backed catalog visible, **Start** enabled, click enters session. Same SSR path on normal browser and phone; both must be covered.
 
 ### Changes Required:
 
-#### 1. Practice smoke spec
+#### 1. Session-start helper
+
+**File**: `tests/e2e/helpers/practice-start.ts` (new)
+
+**Intent**: DRY session-start oracle shared by desktop and mobile specs.
+
+**Contract**: Export `assertCanStartPracticeSession(page)` — greeting visible, seeded set title, **Start** enabled, click **Start**, assert `getByLabel('Your answer')` or operand label visible.
+
+#### 2. Session-start spec
+
+**File**: `tests/e2e/practice-start.spec.ts` (new)
+
+**Intent**: Browser-layer protection for risk #2 session start on **every** Playwright project (desktop + mobile).
+
+**Contract**:
+
+1. Browser login as `testa` (reuse auth helper).
+2. Call `assertCanStartPracticeSession(page)`.
+3. No clock mocking or answer submission in this spec — start-only.
+
+Runs automatically on `desktop-chromium` and `mobile-chromium` (default Playwright behaviour when spec is not project-gated).
+
+#### 3. Playwright config — desktop project
+
+**File**: `playwright.config.ts` (extend)
+
+**Intent**: Add normal-browser project alongside existing mobile project.
+
+**Contract**: Add `desktop-chromium` project with `viewport: { width: 1280, height: 720 }` and `browserName: 'chromium'`. Optionally use `testMatch` per project to keep auth-mobile mobile-only and practice-start on both.
+
+### Success Criteria:
+
+#### Automated Verification:
+
+- `npm run test:e2e -- practice-start` passes on **both** projects with local Supabase
+- `npm run lint` passes
+
+#### Manual Verification:
+
+- Headed desktop run: **Start** clickable; session enters after click (not stuck on empty picker)
+- Headed mobile run: same on 390px
+
+**Implementation Note**: Session start must be green on desktop **and** mobile before Phase 4 in-session work.
+
+---
+
+## Phase 4: Practice Mobile In-Session Smoke (Risk #2 secondary)
+
+### Overview
+
+**Secondary #2 — mobile layout only:** Prove in-session mobile flow — answer, score/rocket UI, clock-mocked summary — once session start is green on both viewports.
+
+### Changes Required:
+
+#### 1. Practice mobile spec
 
 **File**: `tests/e2e/practice-mobile.spec.ts` (new)
 
-**Intent**: Browser-layer protection for risk #2 mobile flow — not domain logic (already unit-tested).
+**Intent**: Mobile-only in-session flow; reuses `assertCanStartPracticeSession` from Phase 3.
 
-**Contract**: Flow:
+**Contract**: **Mobile project only** (`test.skip` when `project.name !== 'mobile-chromium'` or config `testMatch`). Flow:
 
-1. `beforeEach` or shared setup: browser login as `testa` (reuse auth helper).
-2. `page.clock.install()` before session start (Playwright clock API).
-3. Navigate `/practice` → click **Start** on first practice set.
+1. Browser login as `testa`.
+2. `assertCanStartPracticeSession(page)` (reuse helper).
+3. `page.clock.install()` after session start.
 4. Assert rocket timer container visible.
-5. Read problem operands from `getByLabel(/\d+ plus \d+/)`, fill **Your answer** with correct sum, click **Check**.
+5. Read problem operands, fill **Your answer** with correct sum, click **Check**.
 6. Assert score shows `1` (or incremented).
 7. Fast-forward clock by `SESSION_DURATION_SECONDS * 1000 + buffer` ms.
 8. Assert heading **Session complete!** visible; **Play again** button present.
-9. Optional: network listener confirms `POST /api/practice/complete` returned 200 for child mode.
-
-Use `getByLabel('Your answer')`, `getByRole('button', { name: 'Check' })` — no new test IDs unless locators prove brittle in implementation.
+9. Optional: network listener confirms `POST /api/practice/complete` returned 200.
 
 #### 2. Clock helper
 
@@ -216,21 +283,22 @@ Use `getByLabel('Your answer')`, `getByRole('button', { name: 'Check' })` — no
 
 #### Automated Verification:
 
-- `npm run test:e2e -- practice-mobile` passes with local Supabase
-- `npm run test:e2e` (full suite) passes
+- `npm run test:e2e -- practice-mobile` passes with local Supabase (mobile project only)
+- `npm run test:e2e` full suite passes (desktop session-start + mobile auth + mobile in-session)
 - `npm run lint` passes
 - `npm run build` passes
 
 #### Manual Verification:
 
-- Headed run: no horizontal scroll clipping rocket on 390px width
+- Headed mobile run: no horizontal scroll clipping rocket on 390px width
 - Summary appears without waiting 5 real minutes
+- With Supabase stopped after login (manual): picker shows empty/disabled state on desktop **and** mobile — note UX gap vs guest alert in deferrals
 
 **Implementation Note**: After completing this phase and all automated verification passes, pause here for manual confirmation from the human that the manual testing was successful before proceeding to the next phase.
 
 ---
 
-## Phase 4: Cookbook, Deferrals, and Test-Plan Sync
+## Phase 5: Cookbook, Deferrals, and Test-Plan Sync
 
 ### Overview
 
@@ -244,7 +312,7 @@ Document e2e patterns for future contributors; capture known gaps; finalize roll
 
 **Intent**: Replace §6.3 TBD with actionable e2e guidance.
 
-**Contract**: §6.3 covers: command `npm run test:e2e`, viewport (iPhone 13 / Chromium), Supabase prerequisite, spec locations (`tests/e2e/*.spec.ts`), clock mocking note for practice summary, auth helper reuse, anti-pattern "don't duplicate API integration oracles in browser."
+**Contract**: §6.3 covers: command `npm run test:e2e`, viewports (**desktop 1280×720 + iPhone 13 / Chromium**), Supabase prerequisite, spec locations (`practice-start` on both projects; `practice-mobile` mobile-only), clock mocking note for practice summary, auth helper reuse, anti-pattern "don't duplicate API integration oracles in browser."
 
 #### 2. Deferrals
 
@@ -252,7 +320,7 @@ Document e2e patterns for future contributors; capture known gaps; finalize roll
 
 **Intent**: Record out-of-scope items and observed gaps for future phases.
 
-**Contract**: Sections: **CI e2e gate** (Phase 4), **signup happy-path e2e** (login sufficient for #1), **axe-core touch targets** (optional), **submit button 36px vs 44px**, **rocket Lottie flakiness**, **Start button h-10 vs Check min-h-12**.
+**Contract**: Sections: **CI e2e gate** (Phase 4), **signup happy-path e2e** (login sufficient for #1), **axe-core touch targets** (optional), **submit button 36px vs 44px**, **rocket Lottie flakiness**, **Start button h-10 vs Check min-h-12**, **child empty-catalog UX** (no `role="alert"` when DB unreachable — weaker than guest banner), **simulating DB outage mid-run in e2e** (deferred).
 
 #### 3. Change metadata
 
@@ -283,8 +351,9 @@ Document e2e patterns for future contributors; capture known gaps; finalize roll
 
 ### E2e Tests (new):
 
-- Auth: login happy path, wrong password error, unknown user error, visible parity
-- Practice: start → answer → score → clock → summary (child authenticated)
+- Auth (mobile only): login happy path, wrong password error, unknown user error, visible parity
+- Practice session start (**desktop + mobile**): seeded catalog + enabled **Start** → session phase entered
+- Practice in-session (**mobile only**): answer → score → clock → summary (child authenticated)
 
 ### Unit/Integration (unchanged):
 
@@ -300,7 +369,7 @@ Document e2e patterns for future contributors; capture known gaps; finalize roll
 
 ## Performance Considerations
 
-Single viewport, two specs, one browser — keep total e2e under ~2 minutes with clock mock. Global setup `db reset` is the slow step; run once per Playwright invocation, not per test file.
+Single viewport for in-session layout; **two viewports for session Start** — keep total e2e under ~3 minutes with clock mock. Global setup `db reset` is the slow step; run once per Playwright invocation, not per test file.
 
 ## Migration Notes
 
@@ -323,48 +392,61 @@ No schema changes. Playwright is devDependency only — no production bundle imp
 
 #### Automated
 
-- [x] 1.1 `npm run test:e2e -- --list` succeeds after Playwright install
-- [x] 1.2 `npm run lint` passes
-- [x] 1.3 `npm run test:unit` passes
+- [x] 1.1 `npm run test:e2e -- --list` succeeds after Playwright install — 3e7d01c
+- [x] 1.2 `npm run lint` passes — 3e7d01c
+- [x] 1.3 `npm run test:unit` passes — 3e7d01c
 
 #### Manual
 
-- [x] 1.4 Global setup seeds `testa` when Supabase is running
-- [x] 1.5 E2e skips with actionable message when Supabase is down
+- [x] 1.4 Global setup seeds `testa` when Supabase is running — 3e7d01c
+- [x] 1.5 E2e skips with actionable message when Supabase is down — 3e7d01c
 
 ### Phase 2: Auth Mobile Smoke (Risk #1)
 
 #### Automated
 
-- [ ] 2.1 `npm run test:e2e -- auth-mobile` passes with Supabase
-- [ ] 2.2 `npm run lint` passes
+- [x] 2.1 `npm run test:e2e -- auth-mobile` passes with Supabase
+- [x] 2.2 `npm run lint` passes
 
 #### Manual
 
-- [ ] 2.3 Headed run — picture picker tappable; error banner visible on failed login
+- [x] 2.3 Headed run — picture picker tappable; error banner visible on failed login
 
-### Phase 3: Practice Mobile Smoke (Risk #2)
+### Phase 3: Practice Session Start — Desktop + Mobile (Risk #2 primary)
 
 #### Automated
 
-- [ ] 3.1 `npm run test:e2e -- practice-mobile` passes with Supabase
-- [ ] 3.2 `npm run test:e2e` full suite passes
-- [ ] 3.3 `npm run lint` passes
-- [ ] 3.4 `npm run build` passes
+- [x] 3.0 `practice-start` passes on **desktop-chromium** — seeded set, **Start** enabled, enters session
+- [x] 3.1 `practice-start` passes on **mobile-chromium**
+- [x] 3.2 `npm run lint` passes
 
 #### Manual
 
-- [ ] 3.5 Headed run — no rocket clipping on 390px; summary without real 300s wait
+- [x] 3.3 Headed desktop run — **Start** works; not blocked on empty picker
+- [x] 3.4 Headed mobile run — same on 390px
 
-### Phase 4: Cookbook, Deferrals, and Test-Plan Sync
+### Phase 4: Practice Mobile In-Session Smoke (Risk #2 secondary)
 
 #### Automated
 
-- [ ] 4.1 `npm run test:e2e` passes
-- [ ] 4.2 `npm run test:run` passes
+- [ ] 4.1 `npm run test:e2e -- practice-mobile` passes with Supabase (mobile only)
+- [ ] 4.2 `npm run test:e2e` full suite passes
 - [ ] 4.3 `npm run lint` passes
+- [ ] 4.4 `npm run build` passes
 
 #### Manual
 
-- [ ] 4.4 §6.3 cookbook standalone-readable
-- [ ] 4.5 `deferrals.md` documents CI/axe/signup deferrals
+- [ ] 4.5 Headed mobile run — no rocket clipping on 390px; summary without real 300s wait
+
+### Phase 5: Cookbook, Deferrals, and Test-Plan Sync
+
+#### Automated
+
+- [ ] 5.1 `npm run test:e2e` passes
+- [ ] 5.2 `npm run test:run` passes
+- [ ] 5.3 `npm run lint` passes
+
+#### Manual
+
+- [ ] 5.4 §6.3 cookbook standalone-readable
+- [ ] 5.5 `deferrals.md` documents CI/axe/signup deferrals

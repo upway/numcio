@@ -35,3 +35,5 @@ pnpm-debug.log*
 playwright-report/
 test-results/
 tests/e2e/.e2e-ready
+tests/e2e/.test-complete
+auth.json
