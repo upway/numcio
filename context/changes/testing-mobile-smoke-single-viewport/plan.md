@@ -416,27 +416,27 @@ No schema changes. Playwright is devDependency only — no production bundle imp
 
 #### Automated
 
-- [x] 3.0 `practice-start` passes on **desktop-chromium** — seeded set, **Start** enabled, enters session
-- [x] 3.1 `practice-start` passes on **mobile-chromium**
-- [x] 3.2 `npm run lint` passes
+- [x] 3.0 `practice-start` passes on **desktop-chromium** — seeded set, **Start** enabled, enters session — 40c5f2a
+- [x] 3.1 `practice-start` passes on **mobile-chromium** — 40c5f2a
+- [x] 3.2 `npm run lint` passes — 40c5f2a
 
 #### Manual
 
-- [x] 3.3 Headed desktop run — **Start** works; not blocked on empty picker
-- [x] 3.4 Headed mobile run — same on 390px
+- [x] 3.3 Headed desktop run — **Start** works; not blocked on empty picker — 40c5f2a
+- [x] 3.4 Headed mobile run — same on 390px — 40c5f2a
 
 ### Phase 4: Practice Mobile In-Session Smoke (Risk #2 secondary)
 
 #### Automated
 
-- [ ] 4.1 `npm run test:e2e -- practice-mobile` passes with Supabase (mobile only)
-- [ ] 4.2 `npm run test:e2e` full suite passes
-- [ ] 4.3 `npm run lint` passes
-- [ ] 4.4 `npm run build` passes
+- [x] 4.1 `npm run test:e2e -- practice-mobile` passes with Supabase (mobile only)
+- [x] 4.2 `npm run test:e2e` full suite passes
+- [x] 4.3 `npm run lint` passes
+- [x] 4.4 `npm run build` passes
 
 #### Manual
 
-- [ ] 4.5 Headed mobile run — no rocket clipping on 390px; summary without real 300s wait
+- [x] 4.5 Headed mobile run — no rocket clipping on 390px; summary without real 300s wait
 
 ### Phase 5: Cookbook, Deferrals, and Test-Plan Sync
 
