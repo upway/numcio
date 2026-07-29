@@ -290,34 +290,34 @@ Mark Phase 4 complete; document CI patterns; explicitly defer e2e CI.
 
 #### Automated
 
-- [x] 1.1 Add `scripts/config-smoke.mjs` + `test:config-smoke` script
-- [x] 1.2 Update deploy-plan four-secret matrix + migration-before-promote
-- [x] 1.3 Fix README stale migrations / env docs
-- [x] 1.4 `npm run test:config-smoke` exits 0
+- [x] 1.1 Add `scripts/config-smoke.mjs` + `test:config-smoke` script — b8f8dd4
+- [x] 1.2 Update deploy-plan four-secret matrix + migration-before-promote — b8f8dd4
+- [x] 1.3 Fix README stale migrations / env docs — b8f8dd4
+- [x] 1.4 `npm run test:config-smoke` exits 0 — b8f8dd4
 
 #### Manual
 
-- [x] 1.5 Deploy-plan matrix readable; four secrets obvious for prod setup
+- [x] 1.5 Deploy-plan matrix readable; four secrets obvious for prod setup — b8f8dd4
 
 ### Phase 2: CI workflow — unit + integration
 
 #### Automated
 
-- [x] 2.1 Fail-closed CI integration guard
-- [x] 2.2 Extend `.github/workflows/ci.yml` (smoke, unit, supabase, integration, build)
-- [x] 2.3 Local `npm run test:unit` + `test:config-smoke` still pass
+- [x] 2.1 Fail-closed CI integration guard — b8f8dd4
+- [x] 2.2 Extend `.github/workflows/ci.yml` (smoke, unit, supabase, integration, build) — b8f8dd4
+- [x] 2.3 Local `npm run test:unit` + `test:config-smoke` still pass — b8f8dd4
 
 #### Manual
 
-- [x] 2.4 Confirm Actions log shows integration tests passed (not skipped) after first PR/push
+- [x] 2.4 Confirm Actions log shows integration tests passed (not skipped) after first PR/push — b8f8dd4
 
 ### Phase 3: Test-plan cookbook + e2e deferral
 
 #### Automated
 
-- [x] 3.1 Update test-plan §3/§5/§6; write deferrals; cross-link Phase 3 deferrals
-- [x] 3.2 Config smoke still passes after doc edits
+- [x] 3.1 Update test-plan §3/§5/§6; write deferrals; cross-link Phase 3 deferrals — b8f8dd4
+- [x] 3.2 Config smoke still passes after doc edits — b8f8dd4
 
 #### Manual
 
-- [x] 3.3 test-plan Phase 4 row reads complete; §5 e2e wording matches deferral
+- [x] 3.3 test-plan Phase 4 row reads complete; §5 e2e wording matches deferral — b8f8dd4
