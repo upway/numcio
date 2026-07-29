@@ -61,6 +61,9 @@ export default defineConfig({
       SENTRY_DSN: envField.string({ context: "server", access: "secret", optional: true }),
       SENTRY_ENVIRONMENT: envField.string({ context: "server", access: "secret", optional: true }),
       SENTRY_RELEASE: envField.string({ context: "server", access: "secret", optional: true }),
+      // Browser bundle (public by design; same DSN value as server SENTRY_DSN).
+      PUBLIC_SENTRY_DSN: envField.string({ context: "client", access: "public", optional: true }),
+      PUBLIC_SENTRY_ENVIRONMENT: envField.string({ context: "client", access: "public", optional: true }),
     },
   },
 });

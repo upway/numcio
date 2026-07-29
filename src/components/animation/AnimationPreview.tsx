@@ -1,5 +1,6 @@
 import { animationUrl, type AnimationSlug } from "@/lib/catalog-animations";
 import { DotLottiePlayer } from "@/components/animation/DotLottiePlayer";
+import { SentryErrorBoundary } from "@/components/SentryErrorBoundary";
 
 const PREVIEW_ITEMS: { slug: AnimationSlug; label: string; loop: boolean }[] = [
   { slug: "rocket-launch", label: "rocket-launch.lottie", loop: false },
@@ -8,7 +9,7 @@ const PREVIEW_ITEMS: { slug: AnimationSlug; label: string; loop: boolean }[] = [
   { slug: "streak-celebration", label: "streak-celebration.lottie", loop: false },
 ];
 
-export default function AnimationPreview() {
+function AnimationPreview() {
   return (
     <div className="mx-auto max-w-5xl px-8 py-8 text-white">
       <h1 className="mb-2 text-2xl font-semibold">Practice animation catalog</h1>
@@ -27,5 +28,13 @@ export default function AnimationPreview() {
         ))}
       </div>
     </div>
+  );
+}
+
+export default function AnimationPreviewIsland() {
+  return (
+    <SentryErrorBoundary>
+      <AnimationPreview />
+    </SentryErrorBoundary>
   );
 }

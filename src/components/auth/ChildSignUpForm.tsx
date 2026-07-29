@@ -11,6 +11,7 @@ import {
 } from "@/components/auth/PicturePasswordPicker";
 import { AvatarPicker } from "@/components/auth/AvatarPicker";
 import type { PickerItem } from "@/components/auth/ImagePickerGrid";
+import { SentryErrorBoundary } from "@/components/SentryErrorBoundary";
 
 interface Props {
   serverError?: string | null;
@@ -20,7 +21,7 @@ interface Props {
 
 const USERNAME_RE = /^[a-z0-9]{4,20}$/;
 
-export default function ChildSignUpForm({ serverError, passwordImages, avatars }: Props) {
+function ChildSignUpForm({ serverError, passwordImages, avatars }: Props) {
   const [username, setUsername] = useState("");
   const [selection, setSelection] = useState<PictureSelection>({ fruit: null, animal: null, food: null });
   const [avatarId, setAvatarId] = useState<number | null>(null);
@@ -96,5 +97,13 @@ export default function ChildSignUpForm({ serverError, passwordImages, avatars }
         Create my account
       </SubmitButton>
     </form>
+  );
+}
+
+export default function ChildSignUpFormIsland(props: Props) {
+  return (
+    <SentryErrorBoundary>
+      <ChildSignUpForm {...props} />
+    </SentryErrorBoundary>
   );
 }

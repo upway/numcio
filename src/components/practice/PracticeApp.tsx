@@ -9,6 +9,7 @@ import { PracticeSession } from "@/components/practice/PracticeSession";
 import { RocketTimer } from "@/components/practice/RocketTimer";
 import { SessionSummary } from "@/components/practice/SessionSummary";
 import { StreakReward } from "@/components/practice/StreakReward";
+import { SentryErrorBoundary } from "@/components/SentryErrorBoundary";
 import { Button } from "@/components/ui/button";
 import { avatarImageUrl } from "@/lib/catalog-assets";
 import { SESSION_DURATION_SECONDS } from "@/lib/practice/constants";
@@ -347,8 +348,10 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
 
 export default function PracticeApp(props: PracticeAppProps) {
   return (
-    <MotionProvider>
-      <PracticeAppContent {...props} />
-    </MotionProvider>
+    <SentryErrorBoundary>
+      <MotionProvider>
+        <PracticeAppContent {...props} />
+      </MotionProvider>
+    </SentryErrorBoundary>
   );
 }

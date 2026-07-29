@@ -9,6 +9,7 @@ import {
   type PictureCategory,
   type PictureSelection,
 } from "@/components/auth/PicturePasswordPicker";
+import { SentryErrorBoundary } from "@/components/SentryErrorBoundary";
 
 interface Props {
   serverError?: string | null;
@@ -17,7 +18,7 @@ interface Props {
 
 const USERNAME_RE = /^[a-z0-9]{4,20}$/;
 
-export default function ChildSignInForm({ serverError, passwordImages }: Props) {
+function ChildSignInForm({ serverError, passwordImages }: Props) {
   const [username, setUsername] = useState("");
   const [selection, setSelection] = useState<PictureSelection>({ fruit: null, animal: null, food: null });
   const [errors, setErrors] = useState<{ username?: string; pictures?: string }>({});
@@ -77,5 +78,13 @@ export default function ChildSignInForm({ serverError, passwordImages }: Props) 
         Sign in
       </SubmitButton>
     </form>
+  );
+}
+
+export default function ChildSignInFormIsland(props: Props) {
+  return (
+    <SentryErrorBoundary>
+      <ChildSignInForm {...props} />
+    </SentryErrorBoundary>
   );
 }

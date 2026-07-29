@@ -267,27 +267,27 @@ Capture the known signup cleanup failure explicitly, extend secrets/docs/config-
 
 #### Automated
 
-- [x] 1.1 `npm install` succeeds with `@sentry/astro` and `@sentry/cloudflare` present
-- [x] 1.2 `npm run build` succeeds with wrangler `main` pointing at `sentry.server.config.ts`
-- [x] 1.3 `npm run lint` passes on touched files
-- [x] 1.4 Missing DSN / non-production environment does not break local `npm run dev` or build
+- [x] 1.1 `npm install` succeeds with `@sentry/astro` and `@sentry/cloudflare` present — 7170032
+- [x] 1.2 `npm run build` succeeds with wrangler `main` pointing at `sentry.server.config.ts` — 7170032
+- [x] 1.3 `npm run lint` passes on touched files — 7170032
+- [x] 1.4 Missing DSN / non-production environment does not break local `npm run dev` or build — 7170032
 
 #### Manual
 
-- [x] 1.5 After setting prod DSN + `SENTRY_ENVIRONMENT=production` on a deployed Worker, an intentional unhandled throw appears in Sentry with environment + release
-- [x] 1.6 Confirm event has no user PII / request body payloads
+- [x] 1.5 After setting prod DSN + `SENTRY_ENVIRONMENT=production` on a deployed Worker, an intentional unhandled throw appears in Sentry with environment + release — 7170032
+- [x] 1.6 Confirm event has no user PII / request body payloads — 7170032
 
 ### Phase 2: Browser SDK + ErrorBoundary
 
 #### Automated
 
-- [ ] 2.1 `npm run build` and `npm run lint` pass
-- [ ] 2.2 ErrorBoundary module typechecks and is imported from the listed pages
+- [x] 2.1 `npm run build` and `npm run lint` pass
+- [x] 2.2 ErrorBoundary module typechecks and is imported from the listed pages
 
 #### Manual
 
-- [ ] 2.3 Production-enabled deploy: deliberate client throw → Issue in Sentry + fallback UI visible
-- [ ] 2.4 Local/dev with non-production environment does not send client events
+- [x] 2.3 Production-enabled deploy: deliberate client throw → Issue in Sentry + fallback UI visible
+- [x] 2.4 Local/dev with non-production environment does not send client events
 
 ### Phase 3: App Capture + Ops Handoff
 
