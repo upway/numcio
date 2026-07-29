@@ -178,7 +178,7 @@ Set all four secrets in your Cloudflare dashboard or via `npx wrangler secret pu
 
 ## CI
 
-GitHub Actions runs lint, config smoke, unit + integration tests (local Supabase in Docker), and build on every push and PR to `master`. Configure `SUPABASE_URL` and `SUPABASE_KEY` as repository secrets for the **build** step. Playwright e2e stays local (`npm run test:e2e`) — see `context/foundation/test-plan.md`.
+GitHub Actions runs lint, config smoke, unit + integration tests (local Supabase in Docker), and build on every push and PR to `main`. Configure `SUPABASE_URL` and `SUPABASE_KEY` as repository secrets for the **build** step. Playwright e2e stays local (`npm run test:e2e`) — see `context/foundation/test-plan.md`.
 
 ## License
 

@@ -309,7 +309,7 @@ Mark Phase 4 complete; document CI patterns; explicitly defer e2e CI.
 
 #### Manual
 
-- [x] 2.4 Confirm Actions log shows integration tests passed (not skipped) after first PR/push — b8f8dd4
+- [ ] 2.4 Confirm Actions log shows integration tests passed (not skipped) after first PR/push
 
 ### Phase 3: Test-plan cookbook + e2e deferral
 

@@ -24,4 +24,4 @@ No app test runner configured; `10x-cli/` has separate tests.
 
 ## Commit & Pull Request Guidelines
 
-No commit-prefix convention yet (single `init` commit). PRs to `master` must pass CI in `@.github/workflows/ci.yml` (`astro sync`, lint, build; needs `SUPABASE_*` secrets).
+No commit-prefix convention yet (single `init` commit). PRs to `main` must pass CI in `@.github/workflows/ci.yml` (`astro sync`, lint, build; needs `SUPABASE_*` secrets).

@@ -38,6 +38,7 @@ async function isSupabaseReachable(): Promise<boolean> {
         apikey: SUPABASE_KEY,
         Authorization: `Bearer ${SUPABASE_KEY}`,
       },
+      signal: AbortSignal.timeout(10_000),
     });
 
     return response.ok || response.status === 404;

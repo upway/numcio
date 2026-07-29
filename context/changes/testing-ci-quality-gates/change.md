@@ -1,7 +1,7 @@
 ---
 change_id: testing-ci-quality-gates
 title: CI quality gates for PR tests and env parity
-status: implemented
+status: impl_reviewed
 created: 2026-07-29
 updated: 2026-07-29
 archived_at: null
