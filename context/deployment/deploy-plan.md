@@ -7,8 +7,10 @@ production_branch: master
 secrets:
   - SUPABASE_URL
   - SUPABASE_KEY
+  - SUPABASE_SERVICE_ROLE_KEY
+  - AUTH_PEPPER
 related: context/foundation/infrastructure.md
-updated_at: 2026-05-31
+updated_at: 2026-07-29
 ---
 
 # Cloudflare Integration & Deployment Plan
@@ -37,7 +39,7 @@ flowchart LR
     Assets["Workers Assets dist/"]
   end
   subgraph cicd [CI split]
-    GHA["GitHub Actions: lint + build"]
+    GHA["GitHub Actions: lint + tests + build"]
     CFBuilds["Workers Builds: deploy on master"]
   end
   DevVars --> AstroDev
@@ -51,13 +53,19 @@ flowchart LR
 
 ## Secrets matrix (three surfaces)
 
+Child auth needs **four** server secrets. Build-time Astro validation only needs URL + anon key; runtime login/signup also need service role + pepper.
+
 | Surface | When | Variables | Never commit |
 |---------|------|-----------|--------------|
-| `.dev.vars` | `npm run dev` (workerd) | `SUPABASE_URL`, `SUPABASE_KEY` | Yes — gitignored |
-| `wrangler secret put` | Production Worker runtime | Same names | Values encrypted in CF vault |
-| GitHub repository secrets | CI `npm run build` only | Same names | Values in GitHub settings |
+| `.dev.vars` | `npm run dev` (workerd) | `SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_PEPPER` (≥ 32 chars, stable per env) | Yes — gitignored |
+| `wrangler secret put` | Production Worker runtime | Same four names | Values encrypted in CF vault |
+| GitHub repository secrets | CI `npm run build` only | `SUPABASE_URL`, `SUPABASE_KEY` (build-time). Service role + pepper are **not** required for CI build; integration tests use local Docker + committed `.env.test` | Values in GitHub settings |
 
-Build-time env (Workers Builds UI) must match for Astro `astro:env` validation; **runtime** still requires Wrangler secrets after deploy.
+Build-time env (Workers Builds UI) must match for Astro `astro:env` validation; **runtime** still requires all four Wrangler secrets after deploy.
+
+**Test → prod env parity:** Local `.dev.vars` / `.env.test` use local Supabase URLs and demo JWTs. Production Wrangler secrets must use **hosted** project URL + keys and a **prod-only** `AUTH_PEPPER` (changing pepper locks out existing users). Never copy local demo JWTs into Wrangler.
+
+**Schema parity:** Apply `supabase/migrations/*` to hosted Supabase (`npx supabase db push` or Dashboard SQL) **before** promoting Worker code that depends on new tables/RLS. Worker rollback does **not** revert DB schema. Config smoke (`npm run test:config-smoke`) asserts migration files and this runbook stay explicit — it does not talk to prod.
 
 ---
 
@@ -129,7 +137,9 @@ If build fails, fix before Phase 4. CI uses the same build with `SUPABASE_*` fro
   - **Redirect URLs:** production URL + preview URLs if using branch builds
 - [ ] Email confirmation: match product policy (README suggests disabling for fast local/MVP testing)
 - [ ] Use HTTPS client only — **do not** connect to Postgres directly from Workers (use `@supabase/supabase-js`; Hyperdrive only if you add raw SQL later)
+- [ ] **Hosted migration apply before Worker promote:** when `supabase/migrations/` changes, run `npx supabase db push` (linked project) or apply SQL in the hosted Dashboard **before** deploying Worker code that depends on the new schema/RLS. Seed (`supabase/seed.sql`) is for local `db reset` only — do not assume prod catalogs exist unless you seed hosted separately.
 - [ ] Plan reversible migrations in `supabase/migrations/` — Worker rollback does **not** revert DB schema
+- [ ] Set remaining runtime secrets on the Worker (see Phase 4): `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_PEPPER` (≥ 32 chars, stable — rotating locks out existing picture-password users)
 
 ### Support step — auth redirect mismatch
 
@@ -170,11 +180,17 @@ If docs mention **Cloudflare Pages** Git integration or `wrangler pages deploy`,
 - [x] Set production secrets (interactive — not in `wrangler.jsonc`):
   - [x] `SUPABASE_URL` — present in Wrangler vault (`wrangler secret list`)
   - [ ] **`SUPABASE_KEY` — missing** — run `npx wrangler secret put SUPABASE_KEY` with hosted **anon** key (not local JWT)
-  - Verify both use **hosted** values (`https://<ref>.supabase.co`, not `127.0.0.1`)
+  - [ ] **`SUPABASE_SERVICE_ROLE_KEY`** — `npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY` (hosted service_role; never expose to client)
+  - [ ] **`AUTH_PEPPER`** — `npx wrangler secret put AUTH_PEPPER` (≥ 32 random chars; keep stable per environment)
+  - Verify URL/keys use **hosted** values (`https://<ref>.supabase.co`, not `127.0.0.1`)
 
   ```bash
   npx wrangler secret put SUPABASE_KEY
+  npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+  npx wrangler secret put AUTH_PEPPER
   ```
+
+- [ ] Confirm hosted migrations from `supabase/migrations/` are applied (`db push` / Dashboard) **before** this deploy if schema changed since last promote
 
 - [x] Manual deploy:
 
@@ -208,7 +224,7 @@ If docs mention **Cloudflare Pages** Git integration or `wrangler pages deploy`,
 
 **Status:** not started
 
-Platform-owned deploy (not GitHub Actions `wrangler deploy`). GitHub Actions stays **lint + build only**.
+Platform-owned deploy (not GitHub Actions `wrangler deploy`). GitHub Actions stays **lint + tests + build** (no deploy).
 
 - [ ] Cloudflare dashboard → **Workers & Pages** → your Worker → **Settings → Builds** → Connect GitHub repository
 - [ ] Production branch: **`master`**
@@ -324,12 +340,20 @@ cp .env.example .dev.vars
 npx supabase start
 npm run dev
 
-# Production secrets (once per rotation)
+# Production secrets (once per rotation) — all four required for child auth
 npx wrangler secret put SUPABASE_URL
 npx wrangler secret put SUPABASE_KEY
+npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+npx wrangler secret put AUTH_PEPPER
+
+# Hosted schema (before Worker promote when migrations change)
+npx supabase db push
 
 # Manual deploy
 npm run build && npx wrangler deploy
+
+# Config / env parity smoke (no prod network)
+npm run test:config-smoke
 
 # Operations
 npx wrangler tail

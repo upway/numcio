@@ -6,7 +6,7 @@
 >
 > Refresh: re-run `/10x-test-plan --refresh` when stale (see §8).
 >
-> Last updated: 2026-07-14
+> Last updated: 2026-07-29
 
 ## 1. Strategy
 
@@ -78,8 +78,8 @@ orchestrator updates Status as artifacts appear on disk.
 | --- | ------------------------------ | ------------------------------------------------------------------------------------------------------------- | ------------- | ---------------------------------------------------------------------- | ----------- | ----------------------------------------------------- |
 | 1   | Bootstrap + auth critical path | Wire Vitest; protect signup/login API, validation, and cross-user session ownership                           | #1, #3, #7    | runner setup, unit, API integration                                    | complete    | context/changes/testing-bootstrap-auth-critical-path/ |
 | 2   | Practice session domain        | Protect streak, scoring, timer expiry, and session complete API                                               | #2, #4, #5    | unit, API integration                                                  | complete    | context/changes/testing-practice-session-domain/      |
-| 3   | Mobile smoke (single viewport) | Prove child can **start** practice on desktop **and** mobile browser; complete in-session flow on mobile only | #1, #2        | e2e smoke (desktop + mobile Chromium for Start; mobile for in-session) | planned     | context/changes/testing-mobile-smoke-single-viewport/ |
-| 4   | CI quality gates               | Run tests on every PR; document env parity for test-to-prod promotion                                         | #6            | CI workflow, config smoke                                              | not started | —                                                     |
+| 3   | Mobile smoke (single viewport) | Prove child can **start** practice on desktop **and** mobile browser; complete in-session flow on mobile only | #1, #2        | e2e smoke (desktop + mobile Chromium for Start; mobile for in-session) | complete    | context/changes/testing-mobile-smoke-single-viewport/ |
+| 4   | CI quality gates               | Run tests on every PR; document env parity for test-to-prod promotion                                         | #6            | CI workflow, config smoke                                              | complete    | context/changes/testing-ci-quality-gates/             |
 
 
 
@@ -94,10 +94,10 @@ plus the MCP/tools actually exposed in the current session.
 
 | Layer              | Tool       | Version | Notes                                                                                                                                                   |
 | ------------------ | ---------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| unit + integration | Vitest     | TBD     | none yet — see §3 Phase 1; Astro `getViteConfig()` per official docs                                                                                    |
-| API mocking        | MSW        | TBD     | none yet — see §3 Phase 1; mock at HTTP edge only                                                                                                       |
-| e2e                | Playwright | TBD     | Phase 3 — Chromium on **desktop (1280×720) + mobile (iPhone 13)** for session **Start**; mobile only for in-session layout smoke. Not a browser matrix. |
-| accessibility      | axe-core   | TBD     | optional after Phase 3 if mobile smoke misses touch-target gaps                                                                                         |
+| unit + integration | Vitest     | TBD     | colocated unit + API integration; Astro `getViteConfig()` per official docs                                                                             |
+| API mocking        | MSW        | TBD     | mock at HTTP edge only when needed                                                                                                                      |
+| e2e                | Playwright | ^1.61.1 | Chromium on **desktop (1280×720) + mobile (iPhone 13)** for session **Start**; mobile only for auth + in-session layout smoke. Not a browser matrix.    |
+| accessibility      | axe-core   | TBD     | optional — see `testing-mobile-smoke-single-viewport/deferrals.md`                                                                                      |
 | AI-native          | none       | n/a     | not justified under cost × signal for this rollout                                                                                                      |
 
 
@@ -117,15 +117,16 @@ The full set of gates that must pass before a change reaches production.
 phase lands; before that, the gate is `planned`.
 
 
-| Gate                        | Where                | Required?                 | Catches                                                                         |
-| --------------------------- | -------------------- | ------------------------- | ------------------------------------------------------------------------------- |
-| lint + typecheck            | local + CI           | required                  | syntactic / type drift                                                          |
-| unit + integration          | local + CI           | required after §3 Phase 4 | logic regressions in auth and practice domain                                   |
-| e2e on critical flows       | CI on PR             | required after §3 Phase 3 | blocked practice **Start** (desktop + mobile) and broken mobile in-session path |
-| post-edit hook              | local (agent loop)   | not planned               | —                                                                               |
-| visual diff (deterministic) | CI on PR             | not planned               | animation quality is manual review + bundle check                               |
-| multimodal visual review    | CI on PR             | not planned               | —                                                                               |
-| pre-prod smoke              | between merge + prod | planned after §3 Phase 4  | env/schema mismatch on test-to-prod promotion                                   |
+| Gate                        | Where                | Required?                                      | Catches                                                                         |
+| --------------------------- | -------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------- |
+| lint + typecheck            | local + CI           | required                                       | syntactic / type drift                                                          |
+| unit + integration          | local + CI           | required                                       | logic regressions in auth and practice domain; RLS/API against local Supabase   |
+| config smoke                | local + CI           | required                                       | env doc / migration allowlist drift before test-to-prod                         |
+| e2e on critical flows       | local (CI deferred)  | required locally after §3 Phase 3; CI deferred | blocked practice **Start** (desktop + mobile) and broken mobile in-session path |
+| post-edit hook              | local (agent loop)   | not planned                                    | —                                                                               |
+| visual diff (deterministic) | CI on PR             | not planned                                    | animation quality is manual review + bundle check                               |
+| multimodal visual review    | CI on PR             | not planned                                    | —                                                                               |
+| pre-prod smoke              | between merge + prod | light gate after §3 Phase 4                    | env/schema checklist via config smoke + deploy-plan; **not** e2e against prod   |
 
 
 
@@ -138,25 +139,50 @@ the relevant rollout phase ships; before that, the sub-section reads
 
 ### 6.1 Adding a unit test
 
-Colocated under `src/lib/**/*.test.ts` (validators, pure helpers). No database required — run with `npm run test:unit`.
+Colocated under `src/lib/**/*.test.ts` (validators, pure helpers). No database required — run with `npm run test:unit`. **CI runs this on every PR.**
 
 ### 6.2 Adding an integration test
 
 API route tests live under `src/pages/api/**/*.test.ts`; shared fixtures and helpers in `tests/fixtures/` and `tests/helpers/`. Integration requires local Supabase — see `context/changes/testing-bootstrap-auth-critical-path/deferrals.md`.
 
+**Local:** `npx supabase start` then `npm run test:integration`. Suites use `describe.skipIf(!supabaseUp)` when Supabase is down.
+
+**CI:** `.github/workflows/ci.yml` runs `npx supabase start` then `test:integration`. `tests/integration-ci-guard.test.ts` **fails** (does not skip) when `CI=true` and Supabase is unreachable — prevents fake-green PRs. Helpers refuse remote URLs; do not point integration at hosted/prod Supabase.
+
 ### 6.3 Adding an e2e test
 
-Shipped in `context/changes/testing-mobile-smoke-single-viewport/`. Chromium e2e on **two viewports**: desktop (1280×720) and mobile (iPhone 13). Auth sign-in smoke is mobile-only (#1). **Primary practice oracle (**`practice-start`**):** after login, seeded catalog visible, **Start** enabled, click enters session — runs on **desktop and mobile** (DB/SSR path is viewport-agnostic). **Secondary (**`practice-mobile`**):** answer → rocket → clock → summary — mobile only.
+Shipped in `context/changes/testing-mobile-smoke-single-viewport/`. Command: **`npm run test:e2e`**.
 
-**Local run (step by step):**
+**CI membership:** Deferred — e2e stays **local**. See `context/changes/testing-ci-quality-gates/deferrals.md`. Do not run e2e against real prod.
 
-1. `npm run test:e2e:supabase` — start local Supabase and reset/seed the database (Docker required; same prerequisite as integration tests).
-2. `npm run test:e2e:browsers` — one-time (or after Playwright upgrade) Chromium install.
-3. `npm run test:e2e` — Playwright global setup seeds fixture children via `tests/scripts/seed-playwright-database.mjs`, starts `astro dev`, runs specs under `tests/e2e/*.spec.ts`.
+**Viewports (Playwright projects):**
 
-**First run is slow:** global setup runs `supabase db reset` (~~30–60s), then the first browser hit to~~ `/auth/signin` ~~cold-compiles the Astro route (~~30–120s). Later tests are much faster.
+| Project             | Viewport                         | Specs                                                                 |
+| ------------------- | -------------------------------- | --------------------------------------------------------------------- |
+| `desktop-chromium`  | 1280×720                         | `practice-start` (and shared bootstrap); not auth/in-session layout   |
+| `mobile-chromium`   | iPhone 13 (390×844) via Chromium | all e2e: `auth-mobile`, `practice-start`, `practice-mobile`           |
 
-**Recommended flow (Windows — avoids 5 min dev-server teardown hang):**
+**Specs and risks:**
+
+- `tests/e2e/auth-mobile.spec.ts` — risk #1; **mobile only** (sign-in + visible `GENERIC_ERROR` parity).
+- `tests/e2e/practice-start.spec.ts` — risk #2 **primary**; **desktop + mobile** (seeded catalog, enabled **Start**, enters session).
+- `tests/e2e/practice-mobile.spec.ts` — risk #2 **secondary**; **mobile only** (answer → score/rocket → clock → summary).
+
+Config: `playwright.config.ts`. Helpers: `tests/e2e/helpers/` (`auth.ts`, `practice-start.ts`, `clock.ts`). Seed exemplar: `tests/e2e/seed.spec.ts`. Deferrals: `context/changes/testing-mobile-smoke-single-viewport/deferrals.md`.
+
+**Prerequisite — local Supabase** (Docker). Without it, global setup skips the suite with an actionable message (not a hang).
+
+**Local run:**
+
+1. `npm run test:e2e:supabase` — `supabase start` + `db reset` (or `npx supabase start && npx supabase db reset`).
+2. `npm run test:e2e:browsers` — one-time Chromium install (`npx playwright install chromium`).
+3. `npm run test:e2e` — seeds fixtures (`tests/scripts/seed-playwright-database.mjs`), starts `astro dev` unless `E2E_EXTERNAL_DEV=1`, runs `tests/e2e/*.spec.ts`.
+
+**Env:** `.env.test` (and optional `.env.test.local`) — same four Supabase vars as integration tests.
+
+**First run is slow:** global setup `db reset` (~30–60s); first hit to `/auth/signin` cold-compiles Astro (~30–120s). Later tests are much faster.
+
+**Recommended flow (Windows — avoids ~5 min Playwright `webServer` teardown hang):**
 
 ```text
 # Terminal 1
@@ -165,15 +191,20 @@ npm run dev
 # Terminal 2
 npm run test:e2e:seed
 npm run test:e2e:auth-mobile:fast
+# or: npm run test:e2e:practice-start:fast
+# or: node tests/scripts/playwright-run.mjs --skip-seed --external-dev practice-mobile
 ```
 
-The `:fast` script skips re-seeding and expects an external dev server (`E2E_EXTERNAL_DEV=1`). Playwright-started `astro dev` on Windows can hang ~5 min on exit even when all tests pass.
+`:fast` / `--skip-seed --external-dev` skip re-seeding and expect an already-running dev server.
 
-Equivalent raw commands: `npx supabase start && npx supabase db reset`, then `npx playwright install chromium`, then `npm run test:e2e`.
+**Patterns when adding a spec:**
 
-**Env:** `.env.test` (and optional `.env.test.local`) — same four Supabase vars as integration tests. Without Supabase, global setup marks the suite skipped with an actionable message (not a hang).
-
-**Patterns:** Reuse `tests/e2e/helpers/auth.ts` for browser login and picture-picker taps; use `page.clock` for practice session expiry (do not wait real 300s). Assert **visible DOM text** for auth errors (`GENERIC_ERROR` from `tests/fixtures/constants.ts`) — do not re-parse API redirect oracles already covered in Vitest.
+1. Copy structure from `tests/e2e/seed.spec.ts` / an existing smoke (one risk per file; `getByRole` / labels).
+2. Reuse `signInViaBrowser` from `tests/e2e/helpers/auth.ts` — authenticate without driving signup UI.
+3. For practice start, reuse `assertCanStartPracticeSession` / `assertPracticePickerReady` from `practice-start.ts`.
+4. For session expiry, install `page.clock` **after** sign-in (fake clock breaks auth hydration), then `advancePracticeSessionToExpiry` — never wait real 300s.
+5. Gate mobile-only specs with `test.skip(project.name !== "mobile-chromium", ...)`.
+6. Assert **visible DOM** oracles (`GENERIC_ERROR` from `tests/fixtures/constants.ts`, **Session complete!** heading). Do **not** re-parse API redirect bodies already covered in Vitest.
 
 **Anti-pattern:** Duplicating API integration assertions in the browser layer.
 
@@ -197,7 +228,23 @@ Shipped in `context/changes/testing-practice-session-domain/`. Protects risks #2
 
 **Guest client contracts** — `guest-session.ts` encodes `shouldCallCompleteApi`, `buildEphemeralSession`, and `GUEST_SIGNUP_HREF`; unit-tested without browser.
 
-**Deferrals** — mobile viewport smoke, reward-during-wrong-answer UI, and `StreakReward` copy drift: see `context/changes/testing-practice-session-domain/deferrals.md`.
+**Deferrals** — reward-during-wrong-answer UI and `StreakReward` copy drift: see `context/changes/testing-practice-session-domain/deferrals.md`. Mobile viewport smoke shipped in §6.3 / `testing-mobile-smoke-single-viewport`.
+
+### 6.7 CI quality gates + config smoke (Phase 4)
+
+Shipped in `context/changes/testing-ci-quality-gates/`. Protects risk #6 (env/schema mismatch on test-to-prod).
+
+**PR workflow** (`.github/workflows/ci.yml`): `astro sync` → lint → `test:config-smoke` → `test:unit` → `npx supabase start` → `test:integration` → build (`SUPABASE_URL` / `SUPABASE_KEY` secrets for build only).
+
+**Config smoke** — `npm run test:config-smoke` (`scripts/config-smoke.mjs`). Zero network to prod. Asserts:
+
+1. `.env.example` and `astro.config.mjs` list all four secrets (`SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_PEPPER`).
+2. `supabase/migrations/` matches the **allowlist** in the script (exact set). Adding a migration? Update `EXPECTED_MIGRATIONS` in the same PR.
+3. `supabase/seed.sql` exists; `context/deployment/deploy-plan.md` documents four secrets and hosted migration apply (`db push`) before Worker promote.
+
+**Pre-prod light gate:** run config smoke + follow deploy-plan secrets/migration checkboxes. Not e2e against prod. E2e CI deferred — see change deferrals.
+
+**Env parity docs:** `context/deployment/deploy-plan.md` secrets matrix; README Supabase section.
 
 ## 7. What We Deliberately Don't Test
 
@@ -213,9 +260,10 @@ contributors should respect these unless the underlying assumption changes.
 
 ## 8. Freshness Ledger
 
-- Strategy (§1–§5) last reviewed: 2026-07-14
-- Stack versions last verified: 2026-07-12
+- Strategy (§1–§5) last reviewed: 2026-07-29
+- Stack versions last verified: 2026-07-16 (Playwright ^1.61.1)
 - AI-native tool references last verified: 2026-07-12
+- CI gates last verified: 2026-07-29 (Phase 4 — vitest + config smoke; e2e local-only)
 
 Refresh (`/10x-test-plan --refresh`) when:
 

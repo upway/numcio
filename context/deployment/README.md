@@ -20,6 +20,8 @@ Deployment artifacts for **numcio** — how the app reaches production on Cloudf
 
 | System | Role |
 |--------|------|
-| GitHub Actions (`.github/workflows/ci.yml`) | Lint + build on push/PR — **no deploy** |
+| GitHub Actions (`.github/workflows/ci.yml`) | Lint, config smoke, unit + integration (Docker Supabase), build on push/PR — **no deploy** |
 | Cloudflare Workers Builds | Auto-deploy on push to `master` |
 | `npx wrangler deploy` | Manual fallback anytime |
+
+Runtime Worker secrets (all four): see [deploy-plan.md](./deploy-plan.md) secrets matrix. Config smoke: `npm run test:config-smoke`.

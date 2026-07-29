@@ -96,14 +96,18 @@ npx supabase init
 npx supabase start
 ```
 
-4. Copy the credentials printed by the CLI into your `.env` and `.dev.vars`:
+4. Copy the credentials printed by the CLI into your `.env` and `.dev.vars` (or run `npx supabase status -o env`):
 
 ```
 SUPABASE_URL=http://127.0.0.1:54321
 SUPABASE_KEY=<anon key from CLI output>
+SUPABASE_SERVICE_ROLE_KEY=<service_role key from CLI output>
+AUTH_PEPPER=<any string ≥ 32 chars; keep stable — changing it locks out existing users>
 ```
 
-5. To stop the stack when done:
+5. Local `npx supabase start` / `db reset` applies SQL in `supabase/migrations/` and `supabase/seed.sql` (password images, avatars, practice catalog). Child auth tables and RLS live there — not in Auth alone.
+
+6. To stop the stack when done:
 
 ```bash
 npx supabase stop
@@ -111,21 +115,27 @@ npx supabase stop
 
 The local Studio UI is available at `http://localhost:54323`.
 
-No database tables or migrations are required — this project uses Supabase Auth's built-in `auth.users` table only.
+**Test → prod:** Hosted Supabase must receive the same migrations before Worker promote (`npx supabase db push` or Dashboard). See [context/deployment/deploy-plan.md](context/deployment/deploy-plan.md). Run `npm run test:config-smoke` to verify env/migration docs stay aligned (no prod network).
 
 ### Using a cloud Supabase project instead
 
 If you prefer to use a hosted Supabase project, add these variables to your `.env` and `.dev.vars` files:
 
-| Variable       | Description                                                |
-| -------------- | ---------------------------------------------------------- |
-| `SUPABASE_URL` | Project URL from Supabase dashboard → Settings → API       |
+| Variable | Description |
+|----------|-------------|
+| `SUPABASE_URL` | Project URL from Supabase dashboard → Settings → API |
 | `SUPABASE_KEY` | `anon` public key from Supabase dashboard → Settings → API |
+| `SUPABASE_SERVICE_ROLE_KEY` | `service_role` key — server only; required for child username lookup at login |
+| `AUTH_PEPPER` | Random string ≥ 32 chars; stable per environment |
 
 ```
 SUPABASE_URL=https://<project-ref>.supabase.co
 SUPABASE_KEY=<anon-key>
+SUPABASE_SERVICE_ROLE_KEY=<service-role-key>
+AUTH_PEPPER=<≥32-char secret>
 ```
+
+Apply `supabase/migrations/` to the hosted project before deploying the Worker.
 
 ### Email confirmation in local development
 
@@ -164,11 +174,11 @@ npm run build
 npx wrangler deploy
 ```
 
-Set `SUPABASE_URL` and `SUPABASE_KEY` as secrets in your Cloudflare dashboard or via `npx wrangler secret put`.
+Set all four secrets in your Cloudflare dashboard or via `npx wrangler secret put`: `SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_PEPPER`. Apply hosted migrations before promote — see [context/deployment/deploy-plan.md](context/deployment/deploy-plan.md).
 
 ## CI
 
-GitHub Actions runs lint + build on every push and PR to `master`. Configure `SUPABASE_URL` and `SUPABASE_KEY` as repository secrets in GitHub for the build step.
+GitHub Actions runs lint, config smoke, unit + integration tests (local Supabase in Docker), and build on every push and PR to `master`. Configure `SUPABASE_URL` and `SUPABASE_KEY` as repository secrets for the **build** step. Playwright e2e stays local (`npm run test:e2e`) — see `context/foundation/test-plan.md`.
 
 ## License
 
