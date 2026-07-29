@@ -7,7 +7,5 @@ import { isSupabaseAvailable, SUPABASE_SKIP_MESSAGE } from "./helpers/require-su
 const supabaseUp = await isSupabaseAvailable();
 
 if (process.env.CI === "true" && !supabaseUp) {
-  throw new Error(
-    `CI requires local Supabase for integration tests. ${SUPABASE_SKIP_MESSAGE}`,
-  );
+  throw new Error(`CI requires local Supabase for integration tests. ${SUPABASE_SKIP_MESSAGE}`);
 }
