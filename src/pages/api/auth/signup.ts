@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import * as Sentry from "@sentry/cloudflare";
 import { createClient } from "@/lib/supabase";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { childSignUpSchema } from "@/lib/validators/child-auth";
@@ -74,18 +75,26 @@ export const POST: APIRoute = async (context) => {
   }
 
   const passwordHash = await hashPicturePassword(canonicalTriple(fruit_slug, animal_slug, food_slug));
+  const email = syntheticEmail(username);
+  const password = deriveInternalPassword(username);
 
-  const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-    email: syntheticEmail(username),
-    password: deriveInternalPassword(username),
+  // Admin createUser with email_confirm: true — hosted Supabase often has
+  // "Confirm email" on, which makes cookie signUp() return no session and
+  // breaks the RLS-gated profile INSERT. Seed/tests use this same path.
+  const { data: createData, error: createError } = await admin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
   });
 
-  if (signUpError || !signUpData.user) {
+  if (createError || !createData.user) {
     return redirectError(context, "We couldn't create your account. Try again.");
   }
 
-  const { error: profileError } = await supabase.from("child_profiles").insert({
-    id: signUpData.user.id,
+  const userId = createData.user.id;
+
+  const { error: profileError } = await admin.from("child_profiles").insert({
+    id: userId,
     username,
     password_hash: passwordHash,
     avatar_id,
@@ -95,14 +104,26 @@ export const POST: APIRoute = async (context) => {
     // Roll back the orphan auth user so the username is reusable on retry.
     // Surface cleanup failures: a surviving orphan permanently blocks reuse of
     // this username/synthetic email.
-    const { error: cleanupError } = await admin.auth.admin.deleteUser(signUpData.user.id);
+    const { error: cleanupError } = await admin.auth.admin.deleteUser(userId);
     if (cleanupError) {
-      console.error("Failed to clean up orphan auth user after profile insert error", {
-        userId: signUpData.user.id,
-        cleanupError,
+      // Ops-critical: orphan auth user blocks username reuse. No userId/username/email.
+      Sentry.captureException(cleanupError, {
+        tags: { context: "signup_orphan_cleanup" },
+        extra: {
+          message: cleanupError.message,
+          status: cleanupError.status,
+          code: cleanupError.code,
+        },
       });
     }
     return redirectError(context, "We couldn't finish creating your account. Try again.");
+  }
+
+  // Establish the cookie session after the account exists (confirmed).
+  const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+  if (signInError) {
+    // Account is usable — child can sign in manually. Do not roll back.
+    return redirectError(context, "Account created — please sign in.");
   }
 
   return context.redirect("/practice");
