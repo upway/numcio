@@ -88,6 +88,14 @@ export const POST: APIRoute = async (context) => {
   });
 
   if (createError) {
+    Sentry.captureException(createError, {
+      tags: { context: "signup_create_user" },
+      extra: {
+        message: createError.message,
+        status: createError.status,
+        code: createError.code,
+      },
+    });
     return redirectError(context, "We couldn't create your account. Try again.");
   }
 

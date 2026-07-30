@@ -4,7 +4,13 @@ import { AUTH_PEPPER } from "astro:env/server";
 import { createAdminClient } from "@/lib/supabase-admin";
 
 const BCRYPT_COST = 10;
-const SYNTHETIC_EMAIL_DOMAIN = "numcio.local";
+/**
+ * Must be a publicly resolvable domain — hosted Supabase Auth rejects reserved
+ * / test TLDs (e.g. `.local`) with `email_address_invalid`. Local GoTrue is
+ * lenient, which is why `@numcio.local` worked in Docker but not production.
+ * No mail is sent (admin createUser uses email_confirm: true).
+ */
+const SYNTHETIC_EMAIL_DOMAIN = "numcio.adam-sadowski.workers.dev";
 const MIN_PEPPER_LENGTH = 32;
 
 /**

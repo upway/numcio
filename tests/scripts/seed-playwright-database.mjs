@@ -10,7 +10,7 @@ const SKIP_MESSAGE = "Start local Supabase: npx supabase start && npx supabase d
 const LOCAL_HOSTNAMES = new Set(["127.0.0.1", "localhost", "[::1]"]);
 const MIN_PEPPER_LENGTH = 32;
 const BCRYPT_COST = 10;
-const SYNTHETIC_EMAIL_DOMAIN = "numcio.local";
+const SYNTHETIC_EMAIL_DOMAIN = "numcio.adam-sadowski.workers.dev";
 const PRACTICE_SET_ID = "a0000000-0000-4000-8000-000000000001";
 
 const CHILDREN = [

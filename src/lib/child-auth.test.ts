@@ -64,11 +64,11 @@ describe("syntheticEmail", () => {
   });
 
   it("formats username as a synthetic local email", () => {
-    expect(childAuth.syntheticEmail("KidName")).toBe("kidname@numcio.local");
+    expect(childAuth.syntheticEmail("KidName")).toBe("kidname@numcio.adam-sadowski.workers.dev");
   });
 
   it("trims and lowercases the username", () => {
-    expect(childAuth.syntheticEmail("  TestUser  ")).toBe("testuser@numcio.local");
+    expect(childAuth.syntheticEmail("  TestUser  ")).toBe("testuser@numcio.adam-sadowski.workers.dev");
   });
 });
 
