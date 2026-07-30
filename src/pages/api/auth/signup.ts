@@ -87,7 +87,7 @@ export const POST: APIRoute = async (context) => {
     email_confirm: true,
   });
 
-  if (createError || !createData.user) {
+  if (createError) {
     return redirectError(context, "We couldn't create your account. Try again.");
   }
 
