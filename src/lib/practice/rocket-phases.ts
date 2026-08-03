@@ -1,9 +1,9 @@
 export type RocketPhase = "launch" | "fly" | "land";
 
-/** Launch phase ratio (~5% of session, 15s of 300s). */
+/** Launch phase ratio (~5% of session; ~6s of 120s). */
 export const LAUNCH_RATIO = 0.05;
 
-/** Landing phase ratio (~10% of session, 30s of 300s). */
+/** Landing phase ratio (~10% of session; ~12s of 120s). */
 export const LAND_RATIO = 0.1;
 
 export function getRocketPhase(elapsedSeconds: number, durationSeconds: number): RocketPhase {

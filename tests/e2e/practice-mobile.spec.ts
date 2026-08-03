@@ -63,7 +63,7 @@ test.describe("practice mobile in-session smoke", () => {
     );
     await advancePracticeSessionToExpiry(page, SESSION_DURATION_SECONDS);
 
-    // 8. Session summary visible without waiting real 300s
+    // 8. Session summary visible without waiting the full session duration
     await expect(page.getByRole("heading", { name: "Session complete!" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Play again" })).toBeVisible();
 

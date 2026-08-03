@@ -162,22 +162,22 @@ No DB migration. Existing `practice_sessions.duration_seconds` rows may still be
 
 #### Automated
 
-- [x] 1.1 `SESSION_DURATION_SECONDS` exports `120` in `src/lib/practice/constants.ts`
-- [x] 1.2 Unit tests pass: `npm run test:unit`
-- [x] 1.3 Lint passes: `npm run lint`
+- [x] 1.1 `SESSION_DURATION_SECONDS` exports `120` in `src/lib/practice/constants.ts` — c8061d2
+- [x] 1.2 Unit tests pass: `npm run test:unit` — c8061d2
+- [x] 1.3 Lint passes: `npm run lint` — c8061d2
 
 #### Manual
 
-- [x] 1.4 Dev session (child or guest): rocket completes in ~2 minutes, or expiry summary shows duration ≤ 120s
+- [x] 1.4 Dev session (child or guest): rocket completes in ~2 minutes, or expiry summary shows duration ≤ 120s — c8061d2
 
 ### Phase 2: Align Runtime Comments & E2E Wording
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass: `npm run test:unit`
-- [ ] 2.2 Lint passes: `npm run lint`
-- [ ] 2.3 Practice mobile E2E still green (`tests/e2e/practice-mobile.spec.ts` path)
+- [x] 2.1 Unit tests pass: `npm run test:unit`
+- [x] 2.2 Lint passes: `npm run lint`
+- [x] 2.3 Practice mobile E2E still green (`tests/e2e/practice-mobile.spec.ts` path)
 
 #### Manual
 
-- [ ] 2.4 Grep of `src/` and `tests/e2e/` shows no live claims that current session length is 300s / 5 minutes (parametric `maxSeconds = 300` fixtures allowed)
+- [x] 2.4 Grep of `src/` and `tests/e2e/` shows no live claims that current session length is 300s / 5 minutes (parametric `maxSeconds = 300` fixtures allowed)
