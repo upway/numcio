@@ -29,3 +29,11 @@ export interface LastSessionDTO {
   duration_seconds: number;
   completed_at: string;
 }
+
+/** Read model for the child progress page (last N trips). Distinct from LastSessionDTO. */
+export interface ProgressSessionDTO {
+  id: string;
+  score: number;
+  completed_at: string;
+  practice_set_title: string;
+}
