@@ -174,10 +174,10 @@ No DB migration. Existing `practice_sessions.duration_seconds` rows may still be
 
 #### Automated
 
-- [x] 2.1 Unit tests pass: `npm run test:unit`
-- [x] 2.2 Lint passes: `npm run lint`
-- [x] 2.3 Practice mobile E2E still green (`tests/e2e/practice-mobile.spec.ts` path)
+- [x] 2.1 Unit tests pass: `npm run test:unit` — 855b4e0
+- [x] 2.2 Lint passes: `npm run lint` — 855b4e0
+- [x] 2.3 Practice mobile E2E still green (`tests/e2e/practice-mobile.spec.ts` path) — 855b4e0
 
 #### Manual
 
-- [x] 2.4 Grep of `src/` and `tests/e2e/` shows no live claims that current session length is 300s / 5 minutes (parametric `maxSeconds = 300` fixtures allowed)
+- [x] 2.4 Grep of `src/` and `tests/e2e/` shows no live claims that current session length is 300s / 5 minutes (parametric `maxSeconds = 300` fixtures allowed) — 855b4e0
