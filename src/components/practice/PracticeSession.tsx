@@ -49,7 +49,8 @@ export function PracticeSession({
         value={answerValue}
         onChange={onAnswerChange}
         onSubmit={onSubmitAnswer}
-        disabled={!isActive || feedback !== null}
+        disabled={!isActive}
+        readOnly={feedback !== null}
         feedback={feedback}
       />
     </div>
