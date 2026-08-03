@@ -240,31 +240,31 @@ None — client-only UX. No DB or API migration.
 
 #### Automated
 
-- [x] 1.1 `PracticeSession` no longer sets `disabled` from `feedback !== null`
-- [x] 1.2 `AnswerInput` accepts and applies `readOnly` during wrong feedback
-- [x] 1.3 Lint passes: `npm run lint`
-- [x] 1.4 Unit tests pass: `npm run test:unit` (existing suite; policy tests land in Phase 3)
+- [x] 1.1 `PracticeSession` no longer sets `disabled` from `feedback !== null` — eacc730
+- [x] 1.2 `AnswerInput` accepts and applies `readOnly` during wrong feedback — eacc730
+- [x] 1.3 Lint passes: `npm run lint` — eacc730
+- [x] 1.4 Unit tests pass: `npm run test:unit` (existing suite; policy tests land in Phase 3) — eacc730
 
 #### Manual
 
-- [x] 1.5 Dev session: wrong answer keeps input focusable; feedback message still shows; second submit blocked until flash ends
-- [x] 1.6 Soft keyboard on phone/emulator: wrong answer does not dismiss keyboard solely due to `disabled`
+- [x] 1.5 Dev session: wrong answer keeps input focusable; feedback message still shows; second submit blocked until flash ends — eacc730
+- [x] 1.6 Soft keyboard on phone/emulator: wrong answer does not dismiss keyboard solely due to `disabled` — eacc730
 
 ### Phase 2: Programmatic Focus
 
 #### Automated
 
-- [ ] 2.1 Focus policy helper under `src/lib/practice/` encodes no focus on blur/inactive; focus for session-mount, after-submit, wrong-feedback-cleared
-- [ ] 2.2 Lint passes: `npm run lint`
-- [ ] 2.3 Unit tests pass: `npm run test:unit`
+- [x] 2.1 Focus policy helper under `src/lib/practice/` encodes no focus on blur/inactive; focus for session-mount, after-submit, wrong-feedback-cleared
+- [x] 2.2 Lint passes: `npm run lint`
+- [x] 2.3 Unit tests pass: `npm run test:unit`
 
 #### Manual
 
-- [ ] 2.4 Start session → answer field focused without tapping
-- [ ] 2.5 Wrong via Check → after flash, type without re-tapping
-- [ ] 2.6 Correct via Check → next problem, type without re-tapping
-- [ ] 2.7 Stop or expiry → no focus fight; summary works
-- [ ] 2.8 Intentional keyboard dismiss → app does not immediately force focus back
+- [x] 2.4 Start session → answer field focused without tapping
+- [x] 2.5 Wrong via Check → after flash, type without re-tapping
+- [x] 2.6 Correct via Check → next problem, type without re-tapping
+- [x] 2.7 Stop or expiry → no focus fight; summary works
+- [x] 2.8 Intentional keyboard dismiss → app does not immediately force focus back
 
 ### Phase 3: Verify Focus Policy
 
