@@ -297,13 +297,13 @@ No DB migration. Existing session rows appear as soon as the page ships. Duratio
 
 #### Automated
 
-- [x] 3.1 Unit tests pass: `npm run test:unit`
-- [x] 3.2 Full test run passes: `npm run test:run`
-- [x] 3.3 E2E smoke passes: `npm run test:e2e -- child-progress`
-- [x] 3.4 Linting passes: `npm run lint`
+- [x] 3.1 Unit tests pass: `npm run test:unit` — 6ee3249
+- [x] 3.2 Full test run passes: `npm run test:run` — 6ee3249
+- [x] 3.3 E2E smoke passes: `npm run test:e2e -- child-progress` — 6ee3249
+- [x] 3.4 Linting passes: `npm run lint` — 6ee3249
 
 #### Manual
 
-- [x] 3.5 Child completes session → summary shows “See my progress” → lands on `/progress` with the new trip listed
-- [x] 3.6 Guest summary still shows only signup CTA (no Progress link)
-- [x] 3.7 Progress page still readable on a narrow/mobile viewport
+- [x] 3.5 Child completes session → summary shows “See my progress” → lands on `/progress` with the new trip listed — 6ee3249
+- [x] 3.6 Guest summary still shows only signup CTA (no Progress link) — 6ee3249
+- [x] 3.7 Progress page still readable on a narrow/mobile viewport — 6ee3249
