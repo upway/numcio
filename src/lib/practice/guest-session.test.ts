@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { buildEphemeralSession, GUEST_SIGNUP_HREF, shouldCallCompleteApi } from "@/lib/practice/guest-session";
+import {
+  buildEphemeralSession,
+  CHILD_PROGRESS_HREF,
+  GUEST_SIGNUP_HREF,
+  shouldCallCompleteApi,
+} from "@/lib/practice/guest-session";
 
 describe("shouldCallCompleteApi", () => {
   it("returns false for guest mode", () => {
@@ -16,6 +21,12 @@ describe("GUEST_SIGNUP_HREF", () => {
   it("points to signup without query params", () => {
     expect(GUEST_SIGNUP_HREF).toBe("/auth/signup");
     expect(GUEST_SIGNUP_HREF).not.toContain("?");
+  });
+});
+
+describe("CHILD_PROGRESS_HREF", () => {
+  it("points to the child progress page", () => {
+    expect(CHILD_PROGRESS_HREF).toBe("/progress");
   });
 });
 

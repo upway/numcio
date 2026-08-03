@@ -282,28 +282,28 @@ No DB migration. Existing session rows appear as soon as the page ships. Duratio
 
 #### Automated
 
-- [x] 2.1 Linting passes: `npm run lint`
-- [x] 2.2 Full test run passes: `npm run test:run`
-- [x] 2.3 Build succeeds: `npm run build`
+- [x] 2.1 Linting passes: `npm run lint` — e392686
+- [x] 2.2 Full test run passes: `npm run test:run` — e392686
+- [x] 2.3 Build succeeds: `npm run build` — e392686
 
 #### Manual
 
-- [x] 2.4 Signed-in child with no sessions: Topbar Progress → empty state → Practice CTA works
-- [x] 2.5 After completing a session: `/progress` shows that trip with score + set title (no duration)
-- [x] 2.6 Guest: no Progress in Topbar; visiting `/progress` redirects to sign-in
-- [x] 2.7 Visual tone matches practice cosmic glass (not charts / dense table)
+- [x] 2.4 Signed-in child with no sessions: Topbar Progress → empty state → Practice CTA works — e392686
+- [x] 2.5 After completing a session: `/progress` shows that trip with score + set title (no duration) — e392686
+- [x] 2.6 Guest: no Progress in Topbar; visiting `/progress` redirects to sign-in — e392686
+- [x] 2.7 Visual tone matches practice cosmic glass (not charts / dense table) — e392686
 
 ### Phase 3: SessionSummary CTA + e2e smoke
 
 #### Automated
 
-- [ ] 3.1 Unit tests pass: `npm run test:unit`
-- [ ] 3.2 Full test run passes: `npm run test:run`
-- [ ] 3.3 E2E smoke passes: `npm run test:e2e -- child-progress`
-- [ ] 3.4 Linting passes: `npm run lint`
+- [x] 3.1 Unit tests pass: `npm run test:unit`
+- [x] 3.2 Full test run passes: `npm run test:run`
+- [x] 3.3 E2E smoke passes: `npm run test:e2e -- child-progress`
+- [x] 3.4 Linting passes: `npm run lint`
 
 #### Manual
 
-- [ ] 3.5 Child completes session → summary shows “See my progress” → lands on `/progress` with the new trip listed
-- [ ] 3.6 Guest summary still shows only signup CTA (no Progress link)
-- [ ] 3.7 Progress page still readable on a narrow/mobile viewport
+- [x] 3.5 Child completes session → summary shows “See my progress” → lands on `/progress` with the new trip listed
+- [x] 3.6 Guest summary still shows only signup CTA (no Progress link)
+- [x] 3.7 Progress page still readable on a narrow/mobile viewport

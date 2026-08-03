@@ -49,9 +49,7 @@ async function createChild(
   });
 
   if (userError) {
-    throw new Error(
-      `Failed to create auth user "${username}": ${userError.message || JSON.stringify(userError)}`,
-    );
+    throw new Error(`Failed to create auth user "${username}": ${userError.message || JSON.stringify(userError)}`);
   }
 
   const { user } = userData;

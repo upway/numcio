@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { GUEST_SIGNUP_HREF } from "@/lib/practice/guest-session";
+import { CHILD_PROGRESS_HREF, GUEST_SIGNUP_HREF } from "@/lib/practice/guest-session";
 
 type SessionMode = "guest" | "child";
 
@@ -64,6 +64,14 @@ export function SessionSummary({
             className="inline-flex min-h-12 min-w-40 items-center justify-center rounded-lg border border-white/20 bg-white/10 px-4 text-lg font-medium text-white transition-colors hover:bg-white/20"
           >
             Sign up to save progress
+          </a>
+        )}
+        {mode === "child" && (
+          <a
+            href={CHILD_PROGRESS_HREF}
+            className="inline-flex min-h-12 min-w-40 items-center justify-center rounded-lg border border-white/20 bg-white/10 px-4 text-lg font-medium text-white transition-colors hover:bg-white/20"
+          >
+            See my progress
           </a>
         )}
       </div>
