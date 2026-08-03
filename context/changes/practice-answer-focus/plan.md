@@ -254,28 +254,28 @@ None — client-only UX. No DB or API migration.
 
 #### Automated
 
-- [x] 2.1 Focus policy helper under `src/lib/practice/` encodes no focus on blur/inactive; focus for session-mount, after-submit, wrong-feedback-cleared
-- [x] 2.2 Lint passes: `npm run lint`
-- [x] 2.3 Unit tests pass: `npm run test:unit`
+- [x] 2.1 Focus policy helper under `src/lib/practice/` encodes no focus on blur/inactive; focus for session-mount, after-submit, wrong-feedback-cleared — 0b35889
+- [x] 2.2 Lint passes: `npm run lint` — 0b35889
+- [x] 2.3 Unit tests pass: `npm run test:unit` — 0b35889
 
 #### Manual
 
-- [x] 2.4 Start session → answer field focused without tapping
-- [x] 2.5 Wrong via Check → after flash, type without re-tapping
-- [x] 2.6 Correct via Check → next problem, type without re-tapping
-- [x] 2.7 Stop or expiry → no focus fight; summary works
-- [x] 2.8 Intentional keyboard dismiss → app does not immediately force focus back
+- [x] 2.4 Start session → answer field focused without tapping — 0b35889
+- [x] 2.5 Wrong via Check → after flash, type without re-tapping — 0b35889
+- [x] 2.6 Correct via Check → next problem, type without re-tapping — 0b35889
+- [x] 2.7 Stop or expiry → no focus fight; summary works — 0b35889
+- [x] 2.8 Intentional keyboard dismiss → app does not immediately force focus back — 0b35889
 
 ### Phase 3: Verify Focus Policy
 
 #### Automated
 
-- [ ] 3.1 New policy unit tests pass: `npm run test:unit`
-- [ ] 3.2 Full unit suite green: `npm run test:unit`
-- [ ] 3.3 Lint passes: `npm run lint`
-- [ ] 3.4 Practice mobile E2E still green (`tests/e2e/practice-mobile.spec.ts` path)
+- [x] 3.1 New policy unit tests pass: `npm run test:unit`
+- [x] 3.2 Full unit suite green: `npm run test:unit`
+- [x] 3.3 Lint passes: `npm run lint`
+- [x] 3.4 Practice mobile E2E still green (`tests/e2e/practice-mobile.spec.ts` path)
 
 #### Manual
 
-- [ ] 3.5 Real phone/emulator: wrong then correct via Check; soft keyboard stays; no re-tap
-- [ ] 3.6 Child and guest same focus behavior (spot-check)
+- [x] 3.5 Real phone/emulator: wrong then correct via Check; soft keyboard stays; no re-tap
+- [x] 3.6 Child and guest same focus behavior (spot-check)
