@@ -274,24 +274,24 @@ No DB migration. Existing session rows appear as soon as the page ships. Duratio
 
 #### Automated
 
-- [x] 1.1 Unit tests pass: `npm run test:unit`
-- [x] 1.2 Full unit/integration run passes: `npm run test:run`
-- [x] 1.3 Linting passes: `npm run lint`
+- [x] 1.1 Unit tests pass: `npm run test:unit` — 759ff08
+- [x] 1.2 Full unit/integration run passes: `npm run test:run` — 759ff08
+- [x] 1.3 Linting passes: `npm run lint` — 759ff08
 
 ### Phase 2: Auth gate + `/progress` page + Topbar
 
 #### Automated
 
-- [ ] 2.1 Linting passes: `npm run lint`
-- [ ] 2.2 Full test run passes: `npm run test:run`
-- [ ] 2.3 Build succeeds: `npm run build`
+- [x] 2.1 Linting passes: `npm run lint`
+- [x] 2.2 Full test run passes: `npm run test:run`
+- [x] 2.3 Build succeeds: `npm run build`
 
 #### Manual
 
-- [ ] 2.4 Signed-in child with no sessions: Topbar Progress → empty state → Practice CTA works
-- [ ] 2.5 After completing a session: `/progress` shows that trip with score + set title (no duration)
-- [ ] 2.6 Guest: no Progress in Topbar; visiting `/progress` redirects to sign-in
-- [ ] 2.7 Visual tone matches practice cosmic glass (not charts / dense table)
+- [x] 2.4 Signed-in child with no sessions: Topbar Progress → empty state → Practice CTA works
+- [x] 2.5 After completing a session: `/progress` shows that trip with score + set title (no duration)
+- [x] 2.6 Guest: no Progress in Topbar; visiting `/progress` redirects to sign-in
+- [x] 2.7 Visual tone matches practice cosmic glass (not charts / dense table)
 
 ### Phase 3: SessionSummary CTA + e2e smoke
 

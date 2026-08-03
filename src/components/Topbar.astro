@@ -8,9 +8,14 @@ const { user } = Astro.locals;
   {
     user ? (
       <>
-        <a href="/practice" class="text-purple-300 transition-colors hover:text-purple-100 hover:underline">
-          Practice
-        </a>
+        <div class="flex gap-3">
+          <a href="/practice" class="text-purple-300 transition-colors hover:text-purple-100 hover:underline">
+            Practice
+          </a>
+          <a href="/progress" class="text-purple-300 transition-colors hover:text-purple-100 hover:underline">
+            Progress
+          </a>
+        </div>
         <form method="POST" action="/api/auth/signout">
           <button type="submit" class="text-purple-300 transition-colors hover:text-purple-100 hover:underline">
             Sign out

@@ -65,6 +65,8 @@ const astroConfig = tseslint.config({
     "astro/no-set-html-directive": "error",
     "astro/no-unused-css-selector": "warn",
     "astro/prefer-class-list-directive": "warn",
+    // astro-eslint-parser omits parent nodes on frontmatter ReturnStatement; rule crashes.
+    "@typescript-eslint/no-misused-promises": "off",
   },
 });
 

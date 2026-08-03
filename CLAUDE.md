@@ -24,10 +24,10 @@ Full server-side rendering (`output: "server"` in astro.config.mjs). All pages a
 ### Auth flow
 
 - `src/lib/supabase.ts` — creates a Supabase SSR client using `@supabase/ssr` with cookie-based sessions. Uses `astro:env/server` for `SUPABASE_URL` and `SUPABASE_KEY` (server-only secrets declared in astro.config.mjs `env.schema`).
-- `src/middleware.ts` — runs on every request, resolves the current user, attaches to `context.locals.user`. Redirects unauthenticated users away from routes listed in `PROTECTED_ROUTES`.
+- `src/middleware.ts` — runs on every request, resolves the current user, attaches to `context.locals.user`. Redirects unauthenticated users away from `PROTECTED_ROUTES` (currently `/progress`). The progress page also redirects as defense in depth.
 - API endpoints: `src/pages/api/auth/{signin,signup,signout}.ts`
 - Auth pages: `src/pages/auth/{signin,signup,confirm-email}.astro`
-- Protected page example: `src/pages/dashboard.astro`
+- Protected page example: `src/pages/progress.astro`
 
 ### Key conventions
 
@@ -44,7 +44,8 @@ Full server-side rendering (`output: "server"` in astro.config.mjs). All pages a
 ### Environment
 
 - Node.js v22.14.0 (see `.nvmrc`)
-- Env vars: `SUPABASE_URL`, `SUPABASE_KEY` (copy `.env.example` to `.env` for Node, or `.dev.vars` for Cloudflare local dev)
+- Env vars: `SUPABASE_URL`, `SUPABASE_KEY` (copy `.env.example` to `.env` for Node, or `.dev.vars` for Cloudflare local dev). Child auth also needs `SUPABASE_SERVICE_ROLE_KEY` + `AUTH_PEPPER` at runtime.
+- Sentry (optional): `SENTRY_DSN` + `SENTRY_ENVIRONMENT` (server); `PUBLIC_SENTRY_DSN` + `PUBLIC_SENTRY_ENVIRONMENT` (browser — same values). Events send **only** when environment is `production` and a DSN is set; leave unset locally. Release comes from Wrangler `CF_VERSION_METADATA` (optional `SENTRY_RELEASE` override). Source maps / `SENTRY_AUTH_TOKEN` deferred until auto-deploy — see `context/deployment/deploy-plan.md` Phase 8.
 - Local Supabase: `npx supabase start` (requires Docker)
 - Cloudflare local dev: secrets go in `.dev.vars` (gitignored)
 - Deploy: `npx wrangler deploy` (requires Cloudflare account + `wrangler` auth)

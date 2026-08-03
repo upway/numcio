@@ -49,7 +49,9 @@ async function createChild(
   });
 
   if (userError) {
-    throw new Error(`Failed to create auth user "${username}": ${userError.message}`);
+    throw new Error(
+      `Failed to create auth user "${username}": ${userError.message || JSON.stringify(userError)}`,
+    );
   }
 
   const { user } = userData;
@@ -77,10 +79,8 @@ export async function seedTestChildren(admin: AdminClient): Promise<SeededChildr
   await deleteChildByUsername(admin, CHILD_A_USERNAME);
   await deleteChildByUsername(admin, CHILD_B_USERNAME);
 
-  const [childA, childB] = await Promise.all([
-    createChild(admin, CHILD_A_USERNAME, CHILD_A_PICTURES, CHILD_A_AVATAR_ID),
-    createChild(admin, CHILD_B_USERNAME, CHILD_B_PICTURES, CHILD_B_AVATAR_ID),
-  ]);
+  const childA = await createChild(admin, CHILD_A_USERNAME, CHILD_A_PICTURES, CHILD_A_AVATAR_ID);
+  const childB = await createChild(admin, CHILD_B_USERNAME, CHILD_B_PICTURES, CHILD_B_AVATAR_ID);
 
   return { childA, childB };
 }
