@@ -15,7 +15,7 @@
     "test": "vitest",
     "test:run": "astro sync && vitest run",
     "test:unit": "vitest run src/lib",
-    "test:integration": "vitest run tests/integration-ci-guard.test.ts tests/integration-smoke.test.ts src/pages/api",
+    "test:integration": "vitest run --isolate false tests/integration-ci-guard.test.ts tests/integration-smoke.test.ts src/pages/api",
     "test:config-smoke": "node scripts/config-smoke.mjs",
     "test:e2e": "node tests/scripts/playwright-run.mjs",
     "test:e2e:ui": "playwright test --ui",
