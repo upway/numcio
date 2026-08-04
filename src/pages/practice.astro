@@ -3,7 +3,6 @@ import Layout from "@/layouts/Layout.astro";
 import Topbar from "@/components/Topbar.astro";
 import PracticeApp from "@/components/practice/PracticeApp";
 import { createClient } from "@/lib/supabase";
-import { PRACTICE_SET_SLUG } from "@/lib/practice/constants";
 import type { PracticeProblemDTO, PracticeSetDTO } from "@/types";
 
 const { user } = Astro.locals;
@@ -34,17 +33,16 @@ if (supabase && user) {
 }
 
 if (supabase) {
-  const { data: sets } = await supabase.from("practice_sets").select("id, slug, title");
-  const targetSet = (sets ?? []).find((s) => s.slug === PRACTICE_SET_SLUG);
+  const { data: sets } = await supabase
+    .from("practice_sets")
+    .select("id, slug, title, max_operand")
+    .order("max_operand", { ascending: true });
+  practiceSets = sets ?? [];
 
-  if (targetSet) {
-    const { data: problemRows } = await supabase
-      .from("practice_problems")
-      .select("id, operand_a, operand_b")
-      .eq("practice_set_id", targetSet.id);
-    problems = problemRows ?? [];
-    practiceSets = [targetSet];
-  }
+  const { data: problemRows } = await supabase
+    .from("practice_problems")
+    .select("id, practice_set_id, operand_a, operand_b");
+  problems = problemRows ?? [];
 }
 
 const mode = user ? "child" : "guest";

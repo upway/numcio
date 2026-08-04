@@ -14,6 +14,7 @@ export type PracticeSessionInsert = TablesInsert<"practice_sessions">;
 
 export interface PracticeProblemDTO {
   id: string;
+  practice_set_id: string;
   operand_a: number;
   operand_b: number;
 }
@@ -22,6 +23,7 @@ export interface PracticeSetDTO {
   id: string;
   slug: string;
   title: string;
+  max_operand: number;
 }
 
 export interface LastSessionDTO {

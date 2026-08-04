@@ -302,27 +302,27 @@ No SQL migration. Local/CI need seed refresh (`supabase db reset` or reseed) so 
 
 #### Automated
 
-- [x] 1.1 After db reset, three practice_sets rows exist with titles Warm-up / Practice / Challenge and max_operand 10 / 20 / 100
-- [x] 1.2 Warm-up, Practice, and Challenge each have between 25 and 40 problems inclusive
-- [x] 1.3 No problem violates its set’s max_operand bound
+- [x] 1.1 After db reset, three practice_sets rows exist with titles Warm-up / Practice / Challenge and max_operand 10 / 20 / 100 — 41b35d8
+- [x] 1.2 Warm-up, Practice, and Challenge each have between 25 and 40 problems inclusive — 41b35d8
+- [x] 1.3 No problem violates its set’s max_operand bound — 41b35d8
 
 #### Manual
 
-- [x] 1.4 Spot-read seed pairs: Warm-up easy-entry; Practice harder; Challenge larger operands without full enumeration
+- [x] 1.4 Spot-read seed pairs: Warm-up easy-entry; Practice harder; Challenge larger operands without full enumeration — 41b35d8
 
 ### Phase 2: Multi-Set Catalog and Session Start
 
 #### Automated
 
-- [ ] 2.1 Lint passes: `npm run lint`
-- [ ] 2.2 Unit tests pass: `npm run test:unit`
-- [ ] 2.3 Integration tests pass: `npm run test:integration` (if env available)
+- [x] 2.1 Lint passes: `npm run lint`
+- [x] 2.2 Unit tests pass: `npm run test:unit`
+- [x] 2.3 Integration tests pass: `npm run test:integration` (if env available)
 
 #### Manual
 
-- [ ] 2.4 Guest and child: Warm-up vs Challenge show different operand magnitudes
-- [ ] 2.5 Play again reuses the same tier’s pool
-- [ ] 2.6 Child Practice session appears as Practice on `/progress`
+- [x] 2.4 Guest and child: Warm-up vs Challenge show different operand magnitudes
+- [x] 2.5 Play again reuses the same tier’s pool
+- [x] 2.6 Child Practice session appears as Practice on `/progress`
 
 ### Phase 3: Picker UX (Title + Subtitle)
 

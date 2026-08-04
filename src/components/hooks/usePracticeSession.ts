@@ -9,7 +9,7 @@ export type AnswerFeedback = "correct" | "wrong" | null;
 
 export { WRONG_FEEDBACK_MS };
 
-export function usePracticeSession(problems: PracticeProblemDTO[]) {
+export function usePracticeSession() {
   const [queue, setQueue] = useState<PracticeProblemDTO[]>([]);
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
@@ -17,6 +17,7 @@ export function usePracticeSession(problems: PracticeProblemDTO[]) {
   const [feedback, setFeedback] = useState<AnswerFeedback>(null);
   const [answerValue, setAnswerValue] = useState("");
   const [isActive, setIsActive] = useState(false);
+  const activePoolRef = useRef<PracticeProblemDTO[]>([]);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isSubmittingRef = useRef(false);
 
@@ -31,17 +32,21 @@ export function usePracticeSession(problems: PracticeProblemDTO[]) {
     return clearFeedbackTimer;
   }, [clearFeedbackTimer]);
 
-  const startSession = useCallback(() => {
-    clearFeedbackTimer();
-    setQueue(shuffleProblems(problems));
-    setIndex(0);
-    setScore(0);
-    setConsecutiveCorrect(0);
-    setFeedback(null);
-    setAnswerValue("");
-    isSubmittingRef.current = false;
-    setIsActive(true);
-  }, [problems, clearFeedbackTimer]);
+  const startSession = useCallback(
+    (problemsForSet: PracticeProblemDTO[]) => {
+      clearFeedbackTimer();
+      activePoolRef.current = problemsForSet;
+      setQueue(shuffleProblems(problemsForSet));
+      setIndex(0);
+      setScore(0);
+      setConsecutiveCorrect(0);
+      setFeedback(null);
+      setAnswerValue("");
+      isSubmittingRef.current = false;
+      setIsActive(true);
+    },
+    [clearFeedbackTimer],
+  );
 
   const endSession = useCallback(() => {
     clearFeedbackTimer();
@@ -60,12 +65,12 @@ export function usePracticeSession(problems: PracticeProblemDTO[]) {
     setIndex((currentIndex) => {
       const nextIndex = currentIndex + 1;
       if (nextIndex >= queue.length) {
-        setQueue(shuffleProblems(problems));
+        setQueue(shuffleProblems(activePoolRef.current));
         return 0;
       }
       return nextIndex;
     });
-  }, [queue.length, problems]);
+  }, [queue.length]);
 
   const submitAnswer = useCallback(
     (value: string) => {

@@ -47,8 +47,13 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
   const reducedMotion = useReducedMotion();
   const phaseTransition = motionTransition(reducedMotion);
 
-  const session = usePracticeSession(problems);
+  const session = usePracticeSession();
   const finishSessionRef = useRef<(() => Promise<void>) | null>(null);
+
+  const problemsForSet = useCallback(
+    (setId: string) => problems.filter((problem) => problem.practice_set_id === setId),
+    [problems],
+  );
 
   const persistSession = useCallback(
     async (setId: string, score: number, durationSeconds: number) => {
@@ -168,7 +173,8 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
 
   const startSet = useCallback(
     (setId: string) => {
-      if (problems.length === 0) return;
+      const pool = problemsForSet(setId);
+      if (pool.length === 0) return;
       saveGenerationRef.current += 1;
       expiryHandledRef.current = false;
       rewardPendingRef.current = false;
@@ -178,10 +184,10 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
       pendingSaveRef.current = null;
       setActiveSetId(setId);
       setSessionStartedAt(performance.now());
-      session.startSession();
+      session.startSession(pool);
       setPhase("session");
     },
-    [session, problems.length],
+    [session, problemsForSet],
   );
 
   const handlePlayAgain = useCallback(() => {
@@ -193,6 +199,7 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
   }, [activeSetId, startSet]);
 
   const guestCatalogUnavailable = mode === "guest" && (practiceSets.length === 0 || problems.length === 0);
+  const activePoolHasProblems = activeSetId !== null && problemsForSet(activeSetId).length > 0;
 
   let activePhase: Phase = "picker";
 
@@ -227,7 +234,7 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
               }}
               feedback={session.feedback}
               isActive={session.isActive && !timer.isExpired}
-              hasProblems={problems.length > 0}
+              hasProblems={activePoolHasProblems}
             />
           </div>
           <div className="fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-slate-950/90 px-4 py-3 backdrop-blur-sm">
@@ -314,30 +321,27 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
             </div>
           ) : (
             <div className="flex flex-col gap-4">
-              {practiceSets.map((set) => (
-                <div
-                  key={set.id}
-                  className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4"
-                >
-                  <span className="text-lg font-medium text-white">{set.title}</span>
-                  <Button
-                    size="lg"
-                    disabled={problems.length === 0}
-                    onClick={() => {
-                      startSet(set.id);
-                    }}
+              {practiceSets.map((set) => {
+                const setHasProblems = problemsForSet(set.id).length > 0;
+                return (
+                  <div
+                    key={set.id}
+                    className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4"
                   >
-                    Start
-                  </Button>
-                </div>
-              ))}
-              {practiceSets.length === 0 && (
-                <p className="text-blue-100/50">
-                  {problems.length === 0
-                    ? "No problems available for this practice set yet."
-                    : "No practice sets available yet."}
-                </p>
-              )}
+                    <span className="text-lg font-medium text-white">{set.title}</span>
+                    <Button
+                      size="lg"
+                      disabled={!setHasProblems}
+                      onClick={() => {
+                        startSet(set.id);
+                      }}
+                    >
+                      Start
+                    </Button>
+                  </div>
+                );
+              })}
+              {practiceSets.length === 0 && <p className="text-blue-100/50">No practice sets available yet.</p>}
             </div>
           )}
         </m.div>
