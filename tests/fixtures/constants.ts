@@ -20,8 +20,15 @@ export const CHILD_B_PICTURES = {
 export const CHILD_A_AVATAR_ID = 1;
 export const CHILD_B_AVATAR_ID = 2;
 
-/** Addition-up-to-10 practice set from `supabase/seed.sql`. */
+/** Warm-up (addition-up-to-10) practice set from `supabase/seed.sql`. */
 export const PRACTICE_SET_ID = "a0000000-0000-4000-8000-000000000001";
+/** Practice (addition-up-to-20) practice set from `supabase/seed.sql`. */
+export const PRACTICE_SET_PRACTICE_ID = "a0000000-0000-4000-8000-000000000002";
+/** Challenge (addition-up-to-100) practice set from `supabase/seed.sql`. */
+export const PRACTICE_SET_CHALLENGE_ID = "a0000000-0000-4000-8000-000000000003";
+
+/** All seeded addition tiers — catalog smoke asserts each id exists. */
+export const PRACTICE_SET_IDS = [PRACTICE_SET_ID, PRACTICE_SET_PRACTICE_ID, PRACTICE_SET_CHALLENGE_ID] as const;
 
 /** Matches `src/pages/api/auth/signin.ts` — sign-in generic error copy. */
 export const GENERIC_ERROR = "Hmm, that didn't work. Try again.";

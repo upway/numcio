@@ -5,7 +5,7 @@ import { CHILD_A_PICTURES, CHILD_A_USERNAME } from "../fixtures/constants";
 import { signInViaBrowser } from "./helpers/auth";
 import { advancePracticeSessionToExpiry } from "./helpers/clock";
 import { markE2eTestComplete } from "./helpers/mark-complete";
-import { assertPracticePickerReady } from "./helpers/practice-start";
+import { assertPracticePickerReady, practiceTierStartButton } from "./helpers/practice-start";
 import { e2eSkipReason, isE2eReady } from "./helpers/require-e2e-env";
 
 /**
@@ -30,7 +30,7 @@ test.describe("practice mobile in-session smoke", () => {
     // 2. Picker oracle from Phase 3 helper, then install fake clock before Start
     await assertPracticePickerReady(page);
     await page.clock.install();
-    await page.getByRole("button", { name: "Start" }).click();
+    await practiceTierStartButton(page).click();
     await expect(page.getByLabel("Your answer")).toBeVisible();
 
     // 4. Rocket timer container visible (aria-hidden progress bar wrapper)

@@ -3,7 +3,7 @@ import { execSync } from "node:child_process";
 import { createAdminClient } from "@/lib/supabase-admin";
 import * as signinEndpoint from "@/pages/api/auth/signin";
 
-import { PRACTICE_SET_ID } from "../fixtures/constants";
+import { PRACTICE_SET_IDS } from "../fixtures/constants";
 import { seedTestChildren, type SeededChildren } from "../fixtures/seed-children";
 import { extractCookies, parseRedirectError, postForm } from "../helpers/container";
 import { requireSupabase } from "../helpers/require-supabase";
@@ -31,10 +31,18 @@ async function verifyCatalogSeed(): Promise<void> {
     throw new Error("Admin client unavailable after database reset.");
   }
 
-  const { data, error } = await admin.from("practice_sets").select("id").eq("id", PRACTICE_SET_ID).maybeSingle();
+  const { data, error } = await admin
+    .from("practice_sets")
+    .select("id")
+    .in("id", [...PRACTICE_SET_IDS]);
 
-  if (error || !data) {
-    throw new Error(`Catalog seed missing practice set ${PRACTICE_SET_ID}.`);
+  const found = new Set((data ?? []).map((row) => row.id));
+  const missing = PRACTICE_SET_IDS.filter((id) => !found.has(id));
+
+  if (error || missing.length > 0) {
+    throw new Error(
+      `Catalog seed missing practice set(s): ${missing.join(", ") || "unknown"}${error ? ` (${error.message})` : ""}.`,
+    );
   }
 }
 

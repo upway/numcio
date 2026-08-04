@@ -328,22 +328,22 @@ No SQL migration. Local/CI need seed refresh (`supabase db reset` or reseed) so 
 
 #### Automated
 
-- [x] 3.1 Lint passes: `npm run lint`
+- [x] 3.1 Lint passes: `npm run lint` — e6d46a8
 
 #### Manual
 
-- [x] 3.2 Picker shows Warm-up, Practice, Challenge
-- [x] 3.3 Each row shows matching Numbers up to 10/20/100 subtitle
-- [x] 3.4 Layout readable on mobile practice viewport
+- [x] 3.2 Picker shows Warm-up, Practice, Challenge — e6d46a8
+- [x] 3.3 Each row shows matching Numbers up to 10/20/100 subtitle — e6d46a8
+- [x] 3.4 Layout readable on mobile practice viewport — e6d46a8
 
 ### Phase 4: Fixtures, Seed Smoke, and E2E
 
 #### Automated
 
-- [ ] 4.1 Unit tests pass: `npm run test:unit`
-- [ ] 4.2 Practice-start E2E passes: `npm run test:e2e:practice-start`
-- [ ] 4.3 Lint passes: `npm run lint`
+- [x] 4.1 Unit tests pass: `npm run test:unit`
+- [x] 4.2 Practice-start E2E passes: `npm run test:e2e:practice-start`
+- [x] 4.3 Lint passes: `npm run lint`
 
 #### Manual
 
-- [ ] 4.4 Guest and child smoke: three tiers visible; short Challenge session completes
+- [x] 4.4 Guest and child smoke: three tiers visible; short Challenge session completes

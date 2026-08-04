@@ -11,7 +11,15 @@ const LOCAL_HOSTNAMES = new Set(["127.0.0.1", "localhost", "[::1]"]);
 const MIN_PEPPER_LENGTH = 32;
 const BCRYPT_COST = 10;
 const SYNTHETIC_EMAIL_DOMAIN = "numcio.adam-sadowski.workers.dev";
-const PRACTICE_SET_ID = "a0000000-0000-4000-8000-000000000001";
+const CREATE_USER_ATTEMPTS = 5;
+const CREATE_USER_BASE_DELAY_MS = 400;
+const AUTH_READY_TIMEOUT_MS = 60_000;
+const AUTH_READY_POLL_MS = 750;
+const PRACTICE_SET_IDS = [
+  "a0000000-0000-4000-8000-000000000001",
+  "a0000000-0000-4000-8000-000000000002",
+  "a0000000-0000-4000-8000-000000000003",
+];
 
 const CHILDREN = [
   {
@@ -90,6 +98,40 @@ async function isSupabaseReachable(url, key) {
   }
 }
 
+function sleep(ms) {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+function formatAuthError(error) {
+  if (error == null) return "(empty)";
+  if (typeof error === "string") return error;
+  if (error instanceof Error && error.message) return error.message;
+  if (typeof error.message === "string" && error.message) return error.message;
+  try {
+    const json = JSON.stringify(error);
+    return !json || json === "{}" ? "(empty AuthError object)" : json;
+  } catch {
+    return "(unserializable AuthError)";
+  }
+}
+
+/** GoTrue can briefly reject admin calls right after `supabase db reset`. */
+async function waitForAuthAdmin(admin, timeoutMs = AUTH_READY_TIMEOUT_MS) {
+  const started = Date.now();
+  let lastError;
+
+  while (Date.now() - started < timeoutMs) {
+    const { error } = await admin.auth.admin.listUsers({ page: 1, perPage: 1 });
+    if (!error) return;
+    lastError = error;
+    await sleep(AUTH_READY_POLL_MS);
+  }
+
+  throw new Error(`Auth admin API not ready after db reset: ${formatAuthError(lastError)}`);
+}
+
 function resetDatabase() {
   execSync("npx supabase db reset", {
     cwd: process.cwd(),
@@ -105,21 +147,35 @@ async function deleteChildByUsername(admin, username) {
   }
 }
 
+async function createAuthUser(admin, username, pepper) {
+  let lastError;
+
+  for (let attempt = 1; attempt <= CREATE_USER_ATTEMPTS; attempt++) {
+    const { data, error } = await admin.auth.admin.createUser({
+      email: syntheticEmail(username),
+      password: deriveInternalPassword(username, pepper),
+      email_confirm: true,
+    });
+
+    if (!error) {
+      return data;
+    }
+
+    lastError = error;
+    if (attempt < CREATE_USER_ATTEMPTS) {
+      await sleep(CREATE_USER_BASE_DELAY_MS * attempt);
+    }
+  }
+
+  throw new Error(`Failed to create auth user "${username}": ${formatAuthError(lastError)}`);
+}
+
 async function createChild(admin, username, pictures, avatarId, pepper) {
   const passwordHash = await hashPicturePassword(
     canonicalTriple(pictures.fruit_slug, pictures.animal_slug, pictures.food_slug),
   );
 
-  const { data: userData, error: userError } = await admin.auth.admin.createUser({
-    email: syntheticEmail(username),
-    password: deriveInternalPassword(username, pepper),
-    email_confirm: true,
-  });
-
-  if (userError) {
-    throw new Error(`Failed to create auth user "${username}": ${userError.message}`);
-  }
-
+  const userData = await createAuthUser(admin, username, pepper);
   const { user } = userData;
   const { error: profileError } = await admin.from("child_profiles").insert({
     id: user.id,
@@ -137,9 +193,13 @@ async function createChild(admin, username, pictures, avatarId, pepper) {
 }
 
 async function verifyCatalogSeed(admin) {
-  const { data, error } = await admin.from("practice_sets").select("id").eq("id", PRACTICE_SET_ID).maybeSingle();
-  if (error || !data) {
-    throw new Error(`Catalog seed missing practice set ${PRACTICE_SET_ID}.`);
+  const { data, error } = await admin.from("practice_sets").select("id").in("id", PRACTICE_SET_IDS);
+  const found = new Set((data ?? []).map((row) => row.id));
+  const missing = PRACTICE_SET_IDS.filter((id) => !found.has(id));
+  if (error || missing.length > 0) {
+    throw new Error(
+      `Catalog seed missing practice set(s): ${missing.join(", ") || "unknown"}${error ? ` (${error.message})` : ""}.`,
+    );
   }
 }
 
@@ -174,6 +234,8 @@ async function main() {
   const admin = createClient(url, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
+
+  await waitForAuthAdmin(admin);
 
   for (const child of CHILDREN) {
     await deleteChildByUsername(admin, child.username);
