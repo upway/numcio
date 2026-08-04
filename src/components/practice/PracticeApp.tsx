@@ -15,6 +15,7 @@ import { avatarImageUrl } from "@/lib/catalog-assets";
 import { SESSION_DURATION_SECONDS } from "@/lib/practice/constants";
 import { buildEphemeralSession, shouldCallCompleteApi } from "@/lib/practice/guest-session";
 import { clampSessionDuration, computeSessionDuration } from "@/lib/practice/session-duration";
+import { problemsForSet as filterProblemsForSet } from "@/lib/practice/problems-for-set";
 import { practiceSetSubtitle } from "@/lib/practice/set-subtitle";
 import { shouldClearRewardPending, shouldShowStreakReward } from "@/lib/practice/streak-reward";
 import type { LastSessionDTO, PracticeProblemDTO, PracticeSetDTO } from "@/types";
@@ -52,7 +53,7 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
   const finishSessionRef = useRef<(() => Promise<void>) | null>(null);
 
   const problemsForSet = useCallback(
-    (setId: string) => problems.filter((problem) => problem.practice_set_id === setId),
+    (setId: string) => filterProblemsForSet(problems, setId),
     [problems],
   );
 
@@ -337,6 +338,7 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
                       size="lg"
                       className="shrink-0"
                       disabled={!setHasProblems}
+                      aria-label={`Start ${set.title}`}
                       onClick={() => {
                         startSet(set.id);
                       }}

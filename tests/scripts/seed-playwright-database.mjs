@@ -15,6 +15,7 @@ const CREATE_USER_ATTEMPTS = 5;
 const CREATE_USER_BASE_DELAY_MS = 400;
 const AUTH_READY_TIMEOUT_MS = 60_000;
 const AUTH_READY_POLL_MS = 750;
+/** Keep in sync with tests/fixtures/constants.ts (PRACTICE_SET_IDS). */
 const PRACTICE_SET_IDS = [
   "a0000000-0000-4000-8000-000000000001",
   "a0000000-0000-4000-8000-000000000002",
@@ -192,6 +193,8 @@ async function createChild(admin, username, pictures, avatarId, pepper) {
   return { id: user.id, username };
 }
 
+const MIN_PROBLEMS_PER_SET = 25;
+
 async function verifyCatalogSeed(admin) {
   const { data, error } = await admin.from("practice_sets").select("id").in("id", PRACTICE_SET_IDS);
   const found = new Set((data ?? []).map((row) => row.id));
@@ -200,6 +203,26 @@ async function verifyCatalogSeed(admin) {
     throw new Error(
       `Catalog seed missing practice set(s): ${missing.join(", ") || "unknown"}${error ? ` (${error.message})` : ""}.`,
     );
+  }
+
+  const { data: problems, error: problemsError } = await admin
+    .from("practice_problems")
+    .select("practice_set_id")
+    .in("practice_set_id", PRACTICE_SET_IDS);
+
+  if (problemsError) {
+    throw new Error(`Catalog seed problem check failed: ${problemsError.message}`);
+  }
+
+  const counts = new Map();
+  for (const row of problems ?? []) {
+    counts.set(row.practice_set_id, (counts.get(row.practice_set_id) ?? 0) + 1);
+  }
+
+  const thin = PRACTICE_SET_IDS.filter((id) => (counts.get(id) ?? 0) < MIN_PROBLEMS_PER_SET);
+  if (thin.length > 0) {
+    const detail = thin.map((id) => `${id}=${counts.get(id) ?? 0}`).join(", ");
+    throw new Error(`Catalog seed thin problem pool(s) (need ≥${MIN_PROBLEMS_PER_SET}): ${detail}.`);
   }
 }
 

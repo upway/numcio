@@ -25,6 +25,9 @@ export function resetDatabase(): void {
   });
 }
 
+/** Plan Phase 1: each tier has 25–40 problems; smoke fails if a pool is empty/partial. */
+const MIN_PROBLEMS_PER_SET = 25;
+
 async function verifyCatalogSeed(): Promise<void> {
   const admin = createAdminClient();
   if (!admin) {
@@ -42,6 +45,28 @@ async function verifyCatalogSeed(): Promise<void> {
   if (error || missing.length > 0) {
     throw new Error(
       `Catalog seed missing practice set(s): ${missing.join(", ") || "unknown"}${error ? ` (${error.message})` : ""}.`,
+    );
+  }
+
+  const { data: problems, error: problemsError } = await admin
+    .from("practice_problems")
+    .select("practice_set_id")
+    .in("practice_set_id", [...PRACTICE_SET_IDS]);
+
+  if (problemsError) {
+    throw new Error(`Catalog seed problem check failed: ${problemsError.message}`);
+  }
+
+  const counts = new Map<string, number>();
+  for (const row of problems ?? []) {
+    counts.set(row.practice_set_id, (counts.get(row.practice_set_id) ?? 0) + 1);
+  }
+
+  const thin = PRACTICE_SET_IDS.filter((id) => (counts.get(id) ?? 0) < MIN_PROBLEMS_PER_SET);
+  if (thin.length > 0) {
+    const detail = thin.map((id) => `${id}=${counts.get(id) ?? 0}`).join(", ");
+    throw new Error(
+      `Catalog seed thin problem pool(s) (need ≥${MIN_PROBLEMS_PER_SET}): ${detail}.`,
     );
   }
 }

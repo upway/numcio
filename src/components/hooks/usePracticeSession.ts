@@ -34,6 +34,8 @@ export function usePracticeSession() {
 
   const startSession = useCallback(
     (problemsForSet: PracticeProblemDTO[]) => {
+      if (problemsForSet.length === 0) return;
+
       clearFeedbackTimer();
       activePoolRef.current = problemsForSet;
       setQueue(shuffleProblems(problemsForSet));

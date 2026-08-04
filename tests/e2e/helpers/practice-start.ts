@@ -12,11 +12,7 @@ function practiceIsland(page: Page): Locator {
  * Start button on the Practice (middle) tier row — not the first Start in the picker.
  */
 export function practiceTierStartButton(page: Page): Locator {
-  return practiceIsland(page)
-    .locator("div.flex.items-center.justify-between")
-    .filter({ has: page.locator("p", { hasText: /^Practice$/ }) })
-    .filter({ has: page.getByText("Numbers up to 20", { exact: true }) })
-    .getByRole("button", { name: "Start" });
+  return practiceIsland(page).getByRole("button", { name: "Start Practice" });
 }
 
 /**
