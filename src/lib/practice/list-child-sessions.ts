@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import * as Sentry from "@sentry/cloudflare";
 
 import type { Database } from "@/lib/database.types";
 import type { ProgressSessionDTO } from "@/types";
@@ -20,12 +21,13 @@ export interface ProgressSessionRow {
 /**
  * Maps query rows to ProgressSessionDTO[].
  * Enforces the history limit and a safe title fallback (no crash on null embed).
+ * Accepts null/undefined rows so callers can pass Supabase `data` directly.
  */
 export function mapProgressSessions(
-  rows: ProgressSessionRow[],
+  rows: ProgressSessionRow[] | null | undefined,
   limit: number = PROGRESS_HISTORY_LIMIT,
 ): ProgressSessionDTO[] {
-  return rows.slice(0, limit).map((row) => {
+  return (rows ?? []).slice(0, limit).map((row) => {
     const title = row.practice_sets?.title.trim() ?? "";
     return {
       id: row.id,
@@ -52,6 +54,13 @@ export async function listChildSessions(
     .limit(PROGRESS_HISTORY_LIMIT);
 
   if (error) {
+    Sentry.captureException(error, {
+      tags: { context: "list_child_sessions" },
+      extra: {
+        message: error.message,
+        code: error.code,
+      },
+    });
     return [];
   }
 

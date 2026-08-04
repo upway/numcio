@@ -61,6 +61,13 @@ Three phases: (1) list DTO + pure/testable helper that returns last 5 sessions w
 
 **E2E data reality:** Fresh Playwright seed has zero sessions. Smoke asserts guest → `/auth/signin` and logged-in → empty state + Progress in Topbar. Populated trip cards are covered by unit tests on the mapper plus manual verification after a real session.
 
+### Implementation addendum (impl-review)
+
+Accepted scaffolding outside the original Changes Required list (no session seeding; scope guardrails intact):
+
+- `eslint.config.js` — disable `@typescript-eslint/no-misused-promises` for `*.astro` (astro-eslint-parser crashes on frontmatter `return Astro.redirect`).
+- `tests/fixtures/seed-children.ts` — create fixture children sequentially (parallel `createUser` flaked after `db reset`).
+
 ---
 
 ## Phase 1: Progress list contract

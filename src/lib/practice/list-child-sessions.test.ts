@@ -70,4 +70,9 @@ describe("mapProgressSessions", () => {
     const whitespaceTitle = mapProgressSessions([row({ id: "ws", practice_sets: { title: "   " } })]);
     expect(whitespaceTitle[0]?.practice_set_title).toBe(PROGRESS_SET_TITLE_FALLBACK);
   });
+
+  it("returns an empty array when rows is null or undefined", () => {
+    expect(mapProgressSessions(null)).toEqual([]);
+    expect(mapProgressSessions(undefined)).toEqual([]);
+  });
 });
