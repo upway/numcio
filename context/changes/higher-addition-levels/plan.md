@@ -340,10 +340,10 @@ No SQL migration. Local/CI need seed refresh (`supabase db reset` or reseed) so 
 
 #### Automated
 
-- [x] 4.1 Unit tests pass: `npm run test:unit`
-- [x] 4.2 Practice-start E2E passes: `npm run test:e2e:practice-start`
-- [x] 4.3 Lint passes: `npm run lint`
+- [x] 4.1 Unit tests pass: `npm run test:unit` — b2642da
+- [x] 4.2 Practice-start E2E passes: `npm run test:e2e:practice-start` — b2642da
+- [x] 4.3 Lint passes: `npm run lint` — b2642da
 
 #### Manual
 
-- [x] 4.4 Guest and child smoke: three tiers visible; short Challenge session completes
+- [x] 4.4 Guest and child smoke: three tiers visible; short Challenge session completes — b2642da
