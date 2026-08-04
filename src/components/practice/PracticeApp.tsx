@@ -52,10 +52,7 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
   const session = usePracticeSession();
   const finishSessionRef = useRef<(() => Promise<void>) | null>(null);
 
-  const problemsForSet = useCallback(
-    (setId: string) => filterProblemsForSet(problems, setId),
-    [problems],
-  );
+  const problemsForSet = useCallback((setId: string) => filterProblemsForSet(problems, setId), [problems]);
 
   const persistSession = useCallback(
     async (setId: string, score: number, durationSeconds: number) => {

@@ -58,16 +58,14 @@ async function verifyCatalogSeed(): Promise<void> {
   }
 
   const counts = new Map<string, number>();
-  for (const row of problems ?? []) {
+  for (const row of problems) {
     counts.set(row.practice_set_id, (counts.get(row.practice_set_id) ?? 0) + 1);
   }
 
   const thin = PRACTICE_SET_IDS.filter((id) => (counts.get(id) ?? 0) < MIN_PROBLEMS_PER_SET);
   if (thin.length > 0) {
     const detail = thin.map((id) => `${id}=${counts.get(id) ?? 0}`).join(", ");
-    throw new Error(
-      `Catalog seed thin problem pool(s) (need ≥${MIN_PROBLEMS_PER_SET}): ${detail}.`,
-    );
+    throw new Error(`Catalog seed thin problem pool(s) (need ≥${MIN_PROBLEMS_PER_SET}): ${detail}.`);
   }
 }
 
