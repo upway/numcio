@@ -314,27 +314,27 @@ No SQL migration. Local/CI need seed refresh (`supabase db reset` or reseed) so 
 
 #### Automated
 
-- [x] 2.1 Lint passes: `npm run lint`
-- [x] 2.2 Unit tests pass: `npm run test:unit`
-- [x] 2.3 Integration tests pass: `npm run test:integration` (if env available)
+- [x] 2.1 Lint passes: `npm run lint` — 5a1bd61
+- [x] 2.2 Unit tests pass: `npm run test:unit` — 5a1bd61
+- [x] 2.3 Integration tests pass: `npm run test:integration` (if env available) — 5a1bd61
 
 #### Manual
 
-- [x] 2.4 Guest and child: Warm-up vs Challenge show different operand magnitudes
-- [x] 2.5 Play again reuses the same tier’s pool
-- [x] 2.6 Child Practice session appears as Practice on `/progress`
+- [x] 2.4 Guest and child: Warm-up vs Challenge show different operand magnitudes — 5a1bd61
+- [x] 2.5 Play again reuses the same tier’s pool — 5a1bd61
+- [x] 2.6 Child Practice session appears as Practice on `/progress` — 5a1bd61
 
 ### Phase 3: Picker UX (Title + Subtitle)
 
 #### Automated
 
-- [ ] 3.1 Lint passes: `npm run lint`
+- [x] 3.1 Lint passes: `npm run lint`
 
 #### Manual
 
-- [ ] 3.2 Picker shows Warm-up, Practice, Challenge
-- [ ] 3.3 Each row shows matching Numbers up to 10/20/100 subtitle
-- [ ] 3.4 Layout readable on mobile practice viewport
+- [x] 3.2 Picker shows Warm-up, Practice, Challenge
+- [x] 3.3 Each row shows matching Numbers up to 10/20/100 subtitle
+- [x] 3.4 Layout readable on mobile practice viewport
 
 ### Phase 4: Fixtures, Seed Smoke, and E2E
 

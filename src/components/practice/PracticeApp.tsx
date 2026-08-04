@@ -15,6 +15,7 @@ import { avatarImageUrl } from "@/lib/catalog-assets";
 import { SESSION_DURATION_SECONDS } from "@/lib/practice/constants";
 import { buildEphemeralSession, shouldCallCompleteApi } from "@/lib/practice/guest-session";
 import { clampSessionDuration, computeSessionDuration } from "@/lib/practice/session-duration";
+import { practiceSetSubtitle } from "@/lib/practice/set-subtitle";
 import { shouldClearRewardPending, shouldShowStreakReward } from "@/lib/practice/streak-reward";
 import type { LastSessionDTO, PracticeProblemDTO, PracticeSetDTO } from "@/types";
 
@@ -326,11 +327,15 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
                 return (
                   <div
                     key={set.id}
-                    className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 p-4"
                   >
-                    <span className="text-lg font-medium text-white">{set.title}</span>
+                    <div className="min-w-0 text-left">
+                      <p className="text-lg font-medium text-white">{set.title}</p>
+                      <p className="text-sm text-blue-100/70">{practiceSetSubtitle(set.max_operand)}</p>
+                    </div>
                     <Button
                       size="lg"
+                      className="shrink-0"
                       disabled={!setHasProblems}
                       onClick={() => {
                         startSet(set.id);
