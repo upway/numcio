@@ -9,8 +9,12 @@ secrets:
   - SUPABASE_KEY
   - SUPABASE_SERVICE_ROLE_KEY
   - AUTH_PEPPER
+  - SENTRY_DSN
+  - SENTRY_ENVIRONMENT
+  - PUBLIC_SENTRY_DSN
+  - PUBLIC_SENTRY_ENVIRONMENT
 related: context/foundation/infrastructure.md
-updated_at: 2026-07-29
+updated_at: 2026-08-07
 ---
 
 # Cloudflare Integration & Deployment Plan
@@ -53,17 +57,19 @@ flowchart LR
 
 ## Secrets matrix (three surfaces)
 
-Child auth needs **four** server secrets. Build-time Astro validation only needs URL + anon key; runtime login/signup also need service role + pepper.
+Child auth needs **four** server secrets. Build-time Astro validation only needs URL + anon key; runtime login/signup also need service role + pepper. Sentry DSN + environment are **optional at runtime** (documented here and in `.env.example` / `astro.config.mjs`); events send only when `SENTRY_ENVIRONMENT=production` and a DSN is set.
 
 | Surface | When | Variables | Never commit |
 |---------|------|-----------|--------------|
-| `.dev.vars` | `npm run dev` (workerd) | `SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_PEPPER` (≥ 32 chars, stable per env) | Yes — gitignored |
-| `wrangler secret put` | Production Worker runtime | Same four names | Values encrypted in CF vault |
-| GitHub repository secrets | CI `npm run build` only | `SUPABASE_URL`, `SUPABASE_KEY` (build-time). Service role + pepper are **not** required for CI build; integration tests use local Docker + committed `.env.test` | Values in GitHub settings |
+| `.dev.vars` | `npm run dev` (workerd) | `SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_PEPPER` (≥ 32 chars, stable per env). Optional: `SENTRY_DSN`, `SENTRY_ENVIRONMENT`, `PUBLIC_SENTRY_DSN`, `PUBLIC_SENTRY_ENVIRONMENT` (leave unset or non-`production` locally) | Yes — gitignored |
+| `wrangler secret put` / vars | Production Worker runtime | Auth four names as secrets. Sentry: `SENTRY_DSN` (secret or var), `SENTRY_ENVIRONMENT=production` (**prod Worker only**). Client bundle needs `PUBLIC_SENTRY_DSN` + `PUBLIC_SENTRY_ENVIRONMENT=production` at **build** time (same DSN value; public by design) | Values encrypted in CF vault / Builds UI |
+| GitHub repository secrets | CI `npm run build` only | `SUPABASE_URL`, `SUPABASE_KEY` (build-time). Service role + pepper are **not** required for CI build; integration tests use local Docker + committed `.env.test`. Do **not** set Sentry to production in CI — no canary events from CI | Values in GitHub settings |
 
 Build-time env (Workers Builds UI) must match for Astro `astro:env` validation; **runtime** still requires all four Wrangler secrets after deploy.
 
-**Test → prod env parity:** Local `.dev.vars` / `.env.test` use local Supabase URLs and demo JWTs. Production Wrangler secrets must use **hosted** project URL + keys and a **prod-only** `AUTH_PEPPER` (changing pepper locks out existing users). Never copy local demo JWTs into Wrangler.
+**Sentry release:** Prefer leaving release unset — `@sentry/cloudflare` picks it up from the `CF_VERSION_METADATA` binding in `wrangler.jsonc`. Optional override: `SENTRY_RELEASE`. **Source maps / `SENTRY_AUTH_TOKEN` are deferred** until Workers Builds auto-deploy exists — do not add an auth token to this matrix yet.
+
+**Test → prod env parity:** Local `.dev.vars` / `.env.test` use local Supabase URLs and demo JWTs. Production Wrangler secrets must use **hosted** project URL + keys and a **prod-only** `AUTH_PEPPER` (changing pepper locks out existing users). Never copy local demo JWTs into Wrangler. Never set `SENTRY_ENVIRONMENT=production` on preview / non-prod Workers.
 
 **Schema parity:** Apply `supabase/migrations/*` to hosted Supabase (`npx supabase db push` or Dashboard SQL) **before** promoting Worker code that depends on new tables/RLS. Worker rollback does **not** revert DB schema. Config smoke (`npm run test:config-smoke`) asserts migration files and this runbook stay explicit — it does not talk to prod.
 
@@ -128,18 +134,18 @@ If build fails, fix before Phase 4. CI uses the same build with `SUPABASE_*` fro
 
 ## Phase 2 — Hosted Supabase (production backend)
 
-**Status:** complete (2026-05-31) — user created hosted project; secrets partially set
+**Status:** complete (2026-08-07) — hosted project live; Site URL + auth verified against workers.dev
 
 - [x] Create Supabase cloud project (pick region near users)
 - [x] Copy **Project URL** + **anon** public key to a password manager — never commit
-- [ ] Configure Authentication → URL Configuration (update Site URL after Phase 4):
-  - **Site URL:** `https://<your-worker>.workers.dev` (or custom domain)
-  - **Redirect URLs:** production URL + preview URLs if using branch builds
+- [x] Configure Authentication → URL Configuration (updated after Phase 4):
+  - **Site URL:** `https://numcio.adam-sadowski.workers.dev`
+  - **Redirect URLs:** production URL (+ preview URLs if/when using branch builds)
 - [ ] Email confirmation: match product policy (README suggests disabling for fast local/MVP testing)
-- [ ] Use HTTPS client only — **do not** connect to Postgres directly from Workers (use `@supabase/supabase-js`; Hyperdrive only if you add raw SQL later)
-- [ ] **Hosted migration apply before Worker promote:** when `supabase/migrations/` changes, run `npx supabase db push` (linked project) or apply SQL in the hosted Dashboard **before** deploying Worker code that depends on the new schema/RLS. Seed (`supabase/seed.sql`) is for local `db reset` only — do not assume prod catalogs exist unless you seed hosted separately.
+- [x] Use HTTPS client only — **do not** connect to Postgres directly from Workers (use `@supabase/supabase-js`; Hyperdrive only if you add raw SQL later)
+- [ ] **Hosted migration apply before Worker promote:** when `supabase/migrations/` changes, run `npx supabase db push` (linked project) or apply SQL in the hosted Dashboard **before** deploying Worker code that depends on the new schema/RLS. Seed (`supabase/seed.sql`) is for local `db reset` only — do not assume prod catalogs exist unless you seed hosted separately. Re-check after new migrations (e.g. S-11 `wrong_count`).
 - [ ] Plan reversible migrations in `supabase/migrations/` — Worker rollback does **not** revert DB schema
-- [ ] Set remaining runtime secrets on the Worker (see Phase 4): `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_PEPPER` (≥ 32 chars, stable — rotating locks out existing picture-password users)
+- [x] Set remaining runtime secrets on the Worker (see Phase 4): `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_PEPPER` (≥ 32 chars, stable — rotating locks out existing picture-password users)
 
 ### Support step — auth redirect mismatch
 
@@ -175,14 +181,14 @@ If docs mention **Cloudflare Pages** Git integration or `wrangler pages deploy`,
 
 ## Phase 4 — Production secrets & first manual deploy
 
-**Status:** in progress (2026-05-31)
+**Status:** complete (2026-08-07) — Worker live; Wrangler auth secrets set; Site URL + prod smoke auth verified
 
 - [x] Set production secrets (interactive — not in `wrangler.jsonc`):
   - [x] `SUPABASE_URL` — present in Wrangler vault (`wrangler secret list`)
-  - [ ] **`SUPABASE_KEY` — missing** — run `npx wrangler secret put SUPABASE_KEY` with hosted **anon** key (not local JWT)
-  - [ ] **`SUPABASE_SERVICE_ROLE_KEY`** — `npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY` (hosted service_role; never expose to client)
-  - [ ] **`AUTH_PEPPER`** — `npx wrangler secret put AUTH_PEPPER` (≥ 32 random chars; keep stable per environment)
-  - Verify URL/keys use **hosted** values (`https://<ref>.supabase.co`, not `127.0.0.1`)
+  - [x] `SUPABASE_KEY` — hosted **anon** key (not local JWT)
+  - [x] `SUPABASE_SERVICE_ROLE_KEY` — hosted service_role (never expose to client)
+  - [x] `AUTH_PEPPER` — ≥ 32 random chars; keep stable per environment
+  - Verified URL/keys use **hosted** values (`https://<ref>.supabase.co`, not `127.0.0.1`)
 
   ```bash
   npx wrangler secret put SUPABASE_KEY
@@ -190,7 +196,7 @@ If docs mention **Cloudflare Pages** Git integration or `wrangler pages deploy`,
   npx wrangler secret put AUTH_PEPPER
   ```
 
-- [ ] Confirm hosted migrations from `supabase/migrations/` are applied (`db push` / Dashboard) **before** this deploy if schema changed since last promote
+- [ ] Confirm hosted migrations from `supabase/migrations/` are applied (`db push` / Dashboard) **before** this deploy if schema changed since last promote — re-check after S-11 / new migrations
 
 - [x] Manual deploy:
 
@@ -202,8 +208,8 @@ If docs mention **Cloudflare Pages** Git integration or `wrangler pages deploy`,
   Or: `npm run deploy` (if script added to `package.json`).
 
 - [x] Record production URL: `https://numcio.adam-sadowski.workers.dev`
-- [ ] Return to Phase 2 — update Supabase Site URL and redirect URLs to `https://numcio.adam-sadowski.workers.dev`
-- [ ] Smoke test: sign-up → sign-in → `/dashboard` → sign-out (`/api/auth/signout`) — **blocked until `SUPABASE_KEY` set** (prod shows config banner)
+- [x] Return to Phase 2 — update Supabase Site URL and redirect URLs to `https://numcio.adam-sadowski.workers.dev`
+- [x] Smoke test: sign-up → sign-in → progress/practice → sign-out (`/api/auth/signout`) — prod Supabase auth working on workers.dev
 
 ### Edge case — session cookies flaky
 
@@ -287,6 +293,24 @@ Recommended before sharing child-facing UI with testers.
 - [ ] Secret rotation: update Supabase → `wrangler secret put` → redeploy (human approval for production)
 - [ ] Optional: [cloudflare/mcp](https://github.com/cloudflare/mcp) for agent-assisted ops
 - [ ] Monitor CPU duration and request latency after real traffic
+- [ ] **Sentry (errors-only, production only):**
+  - [ ] Set `SENTRY_DSN` on the prod Worker (`wrangler secret put SENTRY_DSN` or var)
+  - [ ] Set `SENTRY_ENVIRONMENT=production` on the **prod Worker only** (Wrangler var — never on preview)
+  - [ ] Build with `PUBLIC_SENTRY_DSN` + `PUBLIC_SENTRY_ENVIRONMENT=production` so the browser SDK can send (same DSN value)
+  - [ ] Confirm `wrangler.jsonc` has `version_metadata.binding` = `CF_VERSION_METADATA` (release tagging)
+  - [ ] Soft disable: unset DSN or set environment away from `production` (no code rollback needed)
+  - [ ] Source maps / `SENTRY_AUTH_TOKEN` — **deferred** until auto-deploy (Phase 5)
+
+### Sentry manual verify checklist
+
+Prove capture without CI spam. CI must **not** post canary events to the real Sentry project.
+
+1. Set prod secrets/vars above; redeploy so `main` (`sentry.server.config.ts`) + version metadata apply.
+2. Trigger one unhandled **server** error and one **client** island error (temporary test route/button OK).
+3. Confirm two Issues (or related events) in Sentry with `environment=production` and a non-empty **release** id.
+4. Inspect payloads: no child username / email / request body; no `setUser` PII.
+5. Run `npm run dev` locally with environment unset or non-`production` — confirm **no** new Issues.
+6. Remove any temporary test-only routes/buttons before considering the change done.
 
 ---
 
@@ -301,6 +325,7 @@ Recommended before sharing child-facing UI with testers.
 - [ ] `npm run lint` clean; GitHub Actions CI green on PR
 - [ ] No secrets in git, `wrangler.jsonc`, or committed build artifacts
 - [ ] Production URL documented in team notes (not in repository)
+- [ ] Sentry Phase 8 verify checklist completed (or soft-disabled intentionally)
 
 ---
 
@@ -345,6 +370,12 @@ npx wrangler secret put SUPABASE_URL
 npx wrangler secret put SUPABASE_KEY
 npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 npx wrangler secret put AUTH_PEPPER
+
+# Sentry (prod Worker only — optional until you want live capture)
+npx wrangler secret put SENTRY_DSN
+# Prefer a Wrangler var for environment (not a secret): SENTRY_ENVIRONMENT=production
+# Build-time client: PUBLIC_SENTRY_DSN + PUBLIC_SENTRY_ENVIRONMENT=production
+# Source maps / SENTRY_AUTH_TOKEN deferred until auto-deploy
 
 # Hosted schema (before Worker promote when migrations change)
 npx supabase db push
