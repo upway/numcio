@@ -1,7 +1,3 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
-import * as Sentry from "@sentry/cloudflare";
-
-import type { Database } from "@/lib/database.types";
 import type { ProgressSessionDTO } from "@/types";
 
 /** Max trips shown on the child progress page. */
@@ -38,33 +34,4 @@ export function mapProgressSessions(
       wrong_count: row.wrong_count ?? null,
     };
   });
-}
-
-/**
- * Loads the child's most recent practice sessions with set titles.
- * On query failure, returns [] so the progress page can show the empty state.
- */
-export async function listChildSessions(
-  supabase: SupabaseClient<Database>,
-  childId: string,
-): Promise<ProgressSessionDTO[]> {
-  const { data, error } = await supabase
-    .from("practice_sessions")
-    .select("id, score, completed_at, wrong_count, practice_sets(title)")
-    .eq("child_id", childId)
-    .order("completed_at", { ascending: false })
-    .limit(PROGRESS_HISTORY_LIMIT);
-
-  if (error) {
-    Sentry.captureException(error, {
-      tags: { context: "list_child_sessions" },
-      extra: {
-        message: error.message,
-        code: error.code,
-      },
-    });
-    return [];
-  }
-
-  return mapProgressSessions(data);
 }

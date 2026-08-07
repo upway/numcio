@@ -3,7 +3,7 @@ project: numcio
 version: 1
 status: draft
 created: 2026-06-27
-updated: 2026-07-14
+updated: 2026-08-07
 prd_version: 2
 main_goal: speed
 top_blocker: time
@@ -35,6 +35,12 @@ Children in grades 1–3 lose motivation on worksheets and generic math drills. 
 | S-03 | guest-practice-session | start and finish a full timed addition session as a guest (no signup or login), then be offered account creation to save progress | F-01, S-02 | US-02, FR-009, FR-010, FR-004, FR-005, FR-006, FR-007, FR-008 | — | ready |
 | S-04 | platform-game-animations | see a game-like rocket timer with start, flight, and landing phases during practice, powered by a shared animation library reused for streak rewards and future UI motion | S-02 | FR-006, FR-007 | — | proposed |
 | S-05 | practice-session-stop | stop a timed practice session at any time via a **Stop** button and see the same last-session summary (score, elapsed time) as when the rocket timer expires | S-02 | US-01, FR-005, FR-008 | — | ready |
+| S-06 | sentry-integration | (ops) see unhandled client and Worker errors in Sentry with release/environment context so production failures are actionable | — | — | — | proposed |
+| S-07 | higher-addition-levels | pick among three always-available addition levels (up to 10 / 20 / 100) labeled Level 1–3, then run the same timed session loop on the chosen set | S-02 | FR-004, FR-005, US-01 | — | ready |
+| S-08 | shorter-practice-session | finish a timed practice session in a shorter window than today's 5 minutes, with rocket timer and summary still matching the new duration | S-02 | US-01, FR-005, FR-006, FR-008 | — | ready |
+| S-09 | practice-answer-focus | keep typing answers during a timed session without re-tapping the answer field after each digit, wrong-answer feedback, next problem, or streak reward | S-02 | US-01, FR-005 | — | ready |
+| S-10 | child-progress | open a child-facing progress view that shows saved practice results in a form a 7–9 year old can understand (not adult charts); guests excluded | S-02 | FR-008 (extends deferred success history) | — | done |
+| S-11 | child-performance-stats | see demanding kid-readable performance stats on progress (accuracy, best streak, level comparison, trend vs recent trips) so they can track how they’re improving — not a parent dashboard | S-10 | FR-008 (extends deferred success history) | — | done |
 
 ## Baseline
 
@@ -98,7 +104,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Change ID:** guest-practice-session
 - **PRD refs:** US-02, FR-009, FR-010, FR-004, FR-005, FR-006, FR-007, FR-008
 - **Prerequisites:** F-01, S-02
-- **Parallel with:** —
+- **Parallel with:** S-04, S-05, S-06, S-07, S-08, S-09, S-10, S-11
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Reuses the S-02 session loop without the login gate; the load-bearing work is entry routing and running/scoring a session with no `child_id` (ephemeral, not persisted) plus a post-summary signup prompt — placed after S-02 so the timed loop already exists to expose guest-first
@@ -110,7 +116,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Change ID:** platform-game-animations
 - **PRD refs:** FR-006, FR-007
 - **Prerequisites:** S-02
-- **Parallel with:** S-03
+- **Parallel with:** S-03, S-05, S-06, S-07, S-08, S-09, S-10, S-11
 - **Blockers:** —
 - **Unknowns:**
   - Which animation library best fits Astro SSR + React islands, child-friendly game motion, and Cloudflare Workers bundle size? — Owner: team. Block: no.
@@ -124,11 +130,89 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Change ID:** practice-session-stop
 - **PRD refs:** US-01, FR-005, FR-008
 - **Prerequisites:** S-02
-- **Parallel with:** S-03, S-04
+- **Parallel with:** S-03, S-04, S-06, S-07, S-08, S-09, S-10, S-11
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Low — reuses existing `finishSession` persistence and summary transition; main work is a always-visible in-session control and touch-friendly placement on narrow viewports
 - **Status:** ready
+
+### S-06: Sentry integration
+
+- **Outcome:** (ops) team can see unhandled client and Cloudflare Worker errors in Sentry, tagged with release and environment, so production failures are actionable without relying only on `wrangler tail`
+- **Change ID:** sentry-integration
+- **PRD refs:** —
+- **Prerequisites:** —
+- **Parallel with:** S-03, S-04, S-05, S-07, S-08, S-09, S-10, S-11
+- **Blockers:** —
+- **Unknowns:**
+  - Which Sentry SDKs fit Astro SSR on Cloudflare Workers (browser + server/edge) without breaking the Workers bundle? — Owner: team. Block: no.
+  - Should source maps and release tagging land in this slice or wait for production auto-deploy wiring? — Owner: team. Block: no.
+- **Risk:** Baseline observability is Workers flags only; adding Sentry closes the app-level error-tracking gap — no product-slice dependency, so it can run in parallel with feature work
+- **Status:** proposed
+
+### S-07: Higher addition levels
+
+- **Outcome:** user can open the practice picker and choose among three always-available addition levels — Level 1 (up to 10, existing), Level 2 (up to 20), Level 3 (up to 100) — then complete the same timed session (rocket timer, 3-in-a-row reward, last-session summary) on the chosen set; child and guest both see and can start every level (no earn-to-unlock gate)
+- **Change ID:** higher-addition-levels
+- **PRD refs:** FR-004, FR-005, US-01
+- **Prerequisites:** S-02
+- **Parallel with:** S-03, S-04, S-05, S-06, S-08, S-09, S-10, S-11
+- **Blockers:** —
+- **Unknowns:**
+  - How many seeded problems per new set (up to 20 / up to 100)? — Owner: user. Block: no.
+  - Should new levels share S-08's shorter duration, or keep a per-level override? — Owner: user. Block: no.
+- **Risk:** Extends FR-004 beyond the single MVP set; load-bearing work is seeding two new practice sets plus picker UX that surfaces Level labels without changing the session loop — sequenced after S-02 so the timed loop already exists to point at new sets
+- **Status:** ready
+
+### S-08: Shorter practice session
+
+- **Outcome:** user can start and finish a timed practice session in a shorter window than today's 5-minute rocket timer — same streak reward and last-session summary, with elapsed/remaining time and rocket progress scaled to the new duration; child and guest both get the shorter session
+- **Change ID:** shorter-practice-session
+- **PRD refs:** US-01, FR-005, FR-006, FR-008
+- **Prerequisites:** S-02
+- **Parallel with:** S-03, S-04, S-05, S-06, S-07, S-09, S-10, S-11
+- **Blockers:** —
+- **Unknowns:**
+  - What is the new default session duration (recommend 2 minutes / 120s based on "sessions feel too long" feedback vs current 300s)? — Owner: user. Block: no.
+  - Does the PRD's 5–10 minute session guidance get revised, or is the shorter cap an MVP experiment only? — Owner: user. Block: no.
+- **Risk:** Low — mostly a shared duration constant and timer/summary clamp paths; risk is product fit (too short → kids never see a streak reward) rather than integration — sequenced after S-02 so the timed loop already exists to retune
+- **Status:** ready
+
+### S-09: Practice answer focus
+
+- **Outcome:** user can keep typing answers during an active timed practice session without re-tapping or re-focusing the answer field — focus stays on the result input after each digit, after wrong-answer feedback, after advancing to the next problem, and after a streak reward; child and guest both get the same behavior
+- **Change ID:** practice-answer-focus
+- **PRD refs:** US-01, FR-005
+- **Prerequisites:** S-02
+- **Parallel with:** S-03, S-04, S-05, S-06, S-07, S-08, S-10, S-11
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** Low UX fix — today wrong-answer feedback disables the input and drops focus, forcing a re-tap between answers and slowing 7–9 year olds; sequenced after S-02 so the session loop exists to correct
+- **Status:** ready
+
+### S-10: Child progress
+
+- **Outcome:** logged-in child can open a dedicated progress place and see their saved practice results in a form a 7–9 year old can understand — visual, concrete, not adult charts or dense history tables; guests have no progress view (results stay ephemeral)
+- **Change ID:** child-progress
+- **PRD refs:** FR-008 (extends deferred “full success history”); Access Control — authenticated progress persisted; Non-Goals — not a parent dashboard
+- **Prerequisites:** S-02
+- **Parallel with:** S-03, S-04, S-05, S-06, S-07, S-08, S-09
+- **Blockers:** —
+- **Unknowns:** — (resolved in plan/impl: avatar + last-5 trip cards; Topbar + summary CTA; `PROGRESS_HISTORY_LIMIT = 5`)
+- **Risk:** PRD deferred full success history and parked parent dashboards; risk is shipping adult analytics by mistake or over-scoping aggregates — sequenced after S-02 so `practice_sessions` rows exist; research-first so presentation choices are evidence-based for the child persona
+- **Status:** done
+
+### S-11: Child performance stats
+
+- **Outcome:** logged-in child can open progress and see more demanding performance stats in kid-readable form — how often they get answers right, their best streak, how levels compare, and whether recent trips are getting better — so they can track improvement beyond last-five trip cards; guests still excluded; not a parent dashboard or dense adult analytics
+- **Change ID:** child-performance-stats
+- **PRD refs:** FR-008 (extends deferred “full success history”); Access Control — authenticated progress persisted; Non-Goals — not a parent dashboard
+- **Prerequisites:** S-10
+- **Parallel with:** S-03, S-04, S-05, S-06, S-07, S-08, S-09
+- **Blockers:** —
+- **Unknowns:** — (resolved in research/plan/impl: `wrong_count` + good/misses on cards; Mission badges — best trip, Warm-up/Practice/Challenge bests, same-tier +1 up-trend; progress-only praise; best streak deferred)
+- **Risk:** S-10 deliberately stays at last-N trip cards; this slice adds aggregates and comparisons that can drift into adult analytics or grade anxiety — sequenced after S-10 so the progress place and kid tone exist; research-first on metric vocabulary; still child-only (parent dashboard stays parked)
+- **Status:** done
 
 ## Backlog Handoff
 
@@ -140,6 +224,12 @@ Foundations below assume these are present and do NOT re-scaffold them.
 | S-03 | guest-practice-session | Guest (no-account) timed addition session with post-session signup prompt | — | yes | Prereqs F-01 + S-02 done; run `/10x-plan guest-practice-session` |
 | S-04 | platform-game-animations | Game-like rocket timer (start/fly/land) + shared animation library for platform motion | — | no | Blocked on S-02 done; run `/10x-plan platform-game-animations` after guest slice or in parallel |
 | S-05 | practice-session-stop | **Stop** button to end a timed practice session early with same summary as timer expiry | — | yes | Prereq S-02 done; run `/10x-new practice-session-stop` then `/10x-plan` |
+| S-06 | sentry-integration | Sentry error tracking for client + Cloudflare Worker (release/environment tags) | — | yes | No product prereqs; run `/10x-new sentry-integration` then `/10x-plan` |
+| S-07 | higher-addition-levels | Three always-available addition levels (up to 10 / 20 / 100) labeled Level 1–3 in the picker | — | yes | Prereq S-02 done; run `/10x-new higher-addition-levels` then `/10x-plan` |
+| S-08 | shorter-practice-session | Shorten timed practice session below today's 5 minutes (rocket + summary scale with new duration) | — | yes | Prereq S-02 done; run `/10x-new shorter-practice-session` then `/10x-plan` |
+| S-09 | practice-answer-focus | Keep focus on answer field while child types results during practice | — | yes | Prereq S-02 done; run `/10x-new practice-answer-focus` then `/10x-plan` |
+| S-10 | child-progress | Child-facing progress view from saved practice_sessions (kid-readable, not parent stats) | — | — | Done (`impl_reviewed`); run `/10x-archive child-progress` to close the change folder |
+| S-11 | child-performance-stats | Demanding kid-readable performance stats (good/misses, Mission badges, trend, praise) on progress | — | — | Done (`impl_reviewed`); run `/10x-archive child-performance-stats` to close the change folder |
 
 ## Open Roadmap Questions
 
@@ -150,7 +240,9 @@ None inherited from PRD (`## Open Questions` empty at v1). Per-slice unknowns ab
 - **Subtraction and multiplication** — Why parked: PRD §Non-Goals; addition-only proves the core loop first — [NUM-7](https://linear.app/numcio/issue/NUM-7)
 - **Challenge / competition system** — Why parked: PRD §Non-Goals — [NUM-8](https://linear.app/numcio/issue/NUM-8)
 - **Avatar unlock progression** — Why parked: PRD §Non-Goals; static avatar only in MVP — [NUM-9](https://linear.app/numcio/issue/NUM-9)
-- **Parent dashboard or admin panel** — Why parked: PRD §Non-Goals — [NUM-10](https://linear.app/numcio/issue/NUM-10)
+- **Earn-to-unlock practice levels** — Why parked: S-07 ships all three addition levels always available; unlock gating deferred until after the ladder exists
+- **Parent dashboard or admin panel** — Why parked: PRD §Non-Goals — [NUM-10](https://linear.app/numcio/issue/NUM-10). S-10 / S-11 are child-facing progress and performance stats only; neither unparks this.
+- **Full adult-style success history / analytics** — Why parked: PRD deferred “full success history”; S-10 is minimal trip cards; S-11 adds kid-readable performance stats only — still not dense history, retention analytics, or parent reporting
 - **Leaderboards and rankings** — Why parked: PRD §Non-Goals — [NUM-11](https://linear.app/numcio/issue/NUM-11)
 - **Social sharing / multi-user features** — Why parked: PRD §Non-Goals — [NUM-12](https://linear.app/numcio/issue/NUM-12)
 - **Native mobile apps** — Why parked: PRD §Non-Goals; browser-only v1 — [NUM-13](https://linear.app/numcio/issue/NUM-13)

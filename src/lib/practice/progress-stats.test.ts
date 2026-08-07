@@ -118,15 +118,15 @@ describe("computeSameTierTrend", () => {
       computeSameTierTrend([
         session({ score: 7, practice_set_title: "Practice" }),
         session({ score: 7, practice_set_title: "Practice" }),
-      ]).improved,
-    ).toBe(false);
+      ]),
+    ).toEqual({ improved: false, setTitle: null });
 
     expect(
       computeSameTierTrend([
         session({ score: 5, practice_set_title: "Practice" }),
         session({ score: 8, practice_set_title: "Practice" }),
-      ]).improved,
-    ).toBe(false);
+      ]),
+    ).toEqual({ improved: false, setTitle: null });
   });
 
   it("compares against the immediately previous same-tier trip, skipping other tiers", () => {

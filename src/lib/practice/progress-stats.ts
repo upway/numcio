@@ -112,7 +112,7 @@ export function computeSameTierTrend(sessions: readonly ProgressStatsSession[]):
     return { improved: true, setTitle };
   }
 
-  return { improved: false, setTitle };
+  return { improved: false, setTitle: null };
 }
 
 function isMostlyGood(session: ProgressStatsSession): boolean {
