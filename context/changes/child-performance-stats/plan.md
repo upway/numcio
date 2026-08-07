@@ -295,16 +295,16 @@ MVP session volume per child is small; a single wider select of own sessions is 
 
 #### Automated
 
-- [x] 3.1 Unit tests pass: `npm run test:unit`
-- [x] 3.2 Full test run passes: `npm run test:run`
-- [x] 3.3 Linting passes: `npm run lint`
-- [x] 3.4 Production build passes: `npm run build`
+- [x] 3.1 Unit tests pass: `npm run test:unit` — 1c63ec6
+- [x] 3.2 Full test run passes: `npm run test:run` — 1c63ec6
+- [x] 3.3 Linting passes: `npm run lint` — 1c63ec6
+- [x] 3.4 Production build passes: `npm run build` — 1c63ec6
 
 #### Manual
 
-- [x] 3.5 Empty state: no praise/badges
-- [x] 3.6 Trip with misses: good/misses on card; praise great or effort
-- [x] 3.7 Same-tier improvement: trend badge + up praise
-- [x] 3.8 Null `wrong_count`: score-only card; praise from score/trend
-- [x] 3.9 Guest still redirected; no guest Progress link
-- [x] 3.10 Visual composition: greeting → praise → badges → trips
+- [x] 3.5 Empty state: no praise/badges — 1c63ec6
+- [x] 3.6 Trip with misses: good/misses on card; praise great or effort — 1c63ec6
+- [x] 3.7 Same-tier improvement: trend badge + up praise — 1c63ec6
+- [x] 3.8 Null `wrong_count`: score-only card; praise from score/trend — 1c63ec6
+- [x] 3.9 Guest still redirected; no guest Progress link — 1c63ec6
+- [x] 3.10 Visual composition: greeting → praise → badges → trips — 1c63ec6

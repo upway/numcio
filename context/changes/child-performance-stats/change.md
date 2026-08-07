@@ -1,7 +1,7 @@
 ---
 change_id: child-performance-stats
 title: Child performance stats
-status: implementing
+status: implemented
 created: 2026-08-04
 updated: 2026-08-07
 archived_at: null
@@ -13,4 +13,4 @@ archived_at: null
 - Plan + brief written: `plan.md`, `plan-brief.md`.
 - Locked: `wrong_count` + good/misses on cards; Mission badges (best + tier bests + same-tier +1 trend); progress-only praise; best streak deferred.
 
-Roadmap slice S-11. Ready for `/10x-implement child-performance-stats phase 1`.
+Roadmap slice S-11. Implemented via `/10x-implement` (phases 1–3).
