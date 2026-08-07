@@ -1,6 +1,7 @@
 export interface ScoringState {
   score: number;
   consecutiveCorrect: number;
+  wrongCount: number;
 }
 
 export type AnswerResult = ScoringState & {
@@ -25,6 +26,7 @@ export function applyAnswer(state: ScoringState, value: string, operandA: number
     return {
       score: state.score + 1,
       consecutiveCorrect: state.consecutiveCorrect + 1,
+      wrongCount: state.wrongCount,
       isCorrect: true,
     };
   }
@@ -32,6 +34,7 @@ export function applyAnswer(state: ScoringState, value: string, operandA: number
   return {
     score: state.score,
     consecutiveCorrect: 0,
+    wrongCount: state.wrongCount + 1,
     isCorrect: false,
   };
 }

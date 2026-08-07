@@ -43,7 +43,9 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
   const [showReward, setShowReward] = useState(false);
   const expiryHandledRef = useRef(false);
   const rewardPendingRef = useRef(false);
-  const pendingSaveRef = useRef<{ setId: string; score: number; durationSeconds: number } | null>(null);
+  const pendingSaveRef = useRef<{ setId: string; score: number; wrongCount: number; durationSeconds: number } | null>(
+    null,
+  );
   const saveGenerationRef = useRef(0);
   const isSavingRef = useRef(false);
   const reducedMotion = useReducedMotion();
@@ -55,7 +57,7 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
   const problemsForSet = useCallback((setId: string) => filterProblemsForSet(problems, setId), [problems]);
 
   const persistSession = useCallback(
-    async (setId: string, score: number, durationSeconds: number) => {
+    async (setId: string, score: number, wrongCount: number, durationSeconds: number) => {
       const safeDuration = clampSessionDuration(durationSeconds, SESSION_DURATION_SECONDS);
 
       if (!shouldCallCompleteApi(mode)) {
@@ -65,7 +67,7 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
         return true;
       }
 
-      pendingSaveRef.current = { setId, score, durationSeconds: safeDuration };
+      pendingSaveRef.current = { setId, score, wrongCount, durationSeconds: safeDuration };
       const generation = saveGenerationRef.current;
 
       try {
@@ -75,6 +77,7 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
           body: JSON.stringify({
             practice_set_id: setId,
             score,
+            wrong_count: wrongCount,
             duration_seconds: safeDuration,
           }),
         });
@@ -113,7 +116,7 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
     isSavingRef.current = true;
     setIsSaving(true);
     try {
-      await persistSession(pending.setId, pending.score, pending.durationSeconds);
+      await persistSession(pending.setId, pending.score, pending.wrongCount, pending.durationSeconds);
     } finally {
       isSavingRef.current = false;
       setIsSaving(false);
@@ -126,6 +129,7 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
 
     const setId = activeSetId;
     const score = session.score;
+    const wrongCount = session.wrongCount;
     const durationSeconds = sessionStartedAt
       ? computeSessionDuration(sessionStartedAt, performance.now(), SESSION_DURATION_SECONDS)
       : SESSION_DURATION_SECONDS;
@@ -136,7 +140,7 @@ function PracticeAppContent({ mode, username, avatarSlug, avatarLabel, practiceS
     setSessionStartedAt(null);
 
     if (setId) {
-      await persistSession(setId, score, durationSeconds);
+      await persistSession(setId, score, wrongCount, durationSeconds);
     }
 
     setPhase("summary");

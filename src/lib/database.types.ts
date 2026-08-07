@@ -145,6 +145,7 @@ export type Database = {
           id: string
           practice_set_id: string
           score: number
+          wrong_count: number | null
         }
         Insert: {
           child_id: string
@@ -153,6 +154,7 @@ export type Database = {
           id?: string
           practice_set_id: string
           score: number
+          wrong_count?: number | null
         }
         Update: {
           child_id?: string
@@ -161,6 +163,7 @@ export type Database = {
           id?: string
           practice_set_id?: string
           score?: number
+          wrong_count?: number | null
         }
         Relationships: [
           {

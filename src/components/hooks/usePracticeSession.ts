@@ -14,6 +14,7 @@ export function usePracticeSession() {
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [consecutiveCorrect, setConsecutiveCorrect] = useState(0);
+  const [wrongCount, setWrongCount] = useState(0);
   const [feedback, setFeedback] = useState<AnswerFeedback>(null);
   const [answerValue, setAnswerValue] = useState("");
   const [isActive, setIsActive] = useState(false);
@@ -42,6 +43,7 @@ export function usePracticeSession() {
       setIndex(0);
       setScore(0);
       setConsecutiveCorrect(0);
+      setWrongCount(0);
       setFeedback(null);
       setAnswerValue("");
       isSubmittingRef.current = false;
@@ -81,7 +83,7 @@ export function usePracticeSession() {
       isSubmittingRef.current = true;
 
       const { operand_a: operandA, operand_b: operandB } = queue[index];
-      const result = applyAnswer({ score, consecutiveCorrect }, value, operandA, operandB);
+      const result = applyAnswer({ score, consecutiveCorrect, wrongCount }, value, operandA, operandB);
 
       if (result.isCorrect) {
         setScore(result.score);
@@ -94,6 +96,7 @@ export function usePracticeSession() {
       }
 
       setConsecutiveCorrect(result.consecutiveCorrect);
+      setWrongCount(result.wrongCount);
       setFeedback("wrong");
       feedbackTimerRef.current = setTimeout(() => {
         setFeedback(null);
@@ -102,7 +105,7 @@ export function usePracticeSession() {
         isSubmittingRef.current = false;
       }, WRONG_FEEDBACK_MS);
     },
-    [isActive, feedback, queue, index, score, consecutiveCorrect, advanceToNext],
+    [isActive, feedback, queue, index, score, consecutiveCorrect, wrongCount, advanceToNext],
   );
 
   const currentProblem = queue[index] ?? null;
@@ -111,6 +114,7 @@ export function usePracticeSession() {
     currentProblem,
     score,
     consecutiveCorrect,
+    wrongCount,
     answerValue,
     setAnswerValue,
     submitAnswer,

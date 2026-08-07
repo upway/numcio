@@ -7,6 +7,7 @@ export const prerender = false;
 const completeSessionSchema = z.object({
   practice_set_id: z.uuid(),
   score: z.number().int().min(0),
+  wrong_count: z.number().int().min(0),
   duration_seconds: z.number().int().min(1).max(3600),
 });
 
@@ -51,7 +52,7 @@ export const POST: APIRoute = async (context) => {
     return jsonResponse({ error: "Invalid request" }, 400);
   }
 
-  const { practice_set_id, score, duration_seconds } = parsed.data;
+  const { practice_set_id, score, wrong_count, duration_seconds } = parsed.data;
 
   const { data: session, error } = await supabase
     .from("practice_sessions")
@@ -59,6 +60,7 @@ export const POST: APIRoute = async (context) => {
       child_id: user.id,
       practice_set_id,
       score,
+      wrong_count,
       duration_seconds,
     })
     .select("score, duration_seconds, completed_at")

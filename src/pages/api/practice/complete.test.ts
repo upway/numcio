@@ -29,6 +29,7 @@ const supabaseUp = await isSupabaseAvailable();
 const VALID_BODY = {
   practice_set_id: PRACTICE_SET_ID,
   score: 8,
+  wrong_count: 3,
   duration_seconds: 120,
 };
 
@@ -71,13 +72,32 @@ describe.skipIf(!supabaseUp)("POST /api/practice/complete", () => {
     expect(body.session.score).toBe(VALID_BODY.score);
     expect(body.session.duration_seconds).toBe(VALID_BODY.duration_seconds);
     expect(body.session.completed_at).toBeTruthy();
+
+    const admin = createAdminClient();
+    if (!admin) {
+      throw new Error("Admin client unavailable — check SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.");
+    }
+
+    const { childA } = getSeededChildren();
+    const { data: rows, error } = await admin
+      .from("practice_sessions")
+      .select("wrong_count")
+      .eq("child_id", childA.id)
+      .eq("score", VALID_BODY.score)
+      .eq("duration_seconds", VALID_BODY.duration_seconds)
+      .order("completed_at", { ascending: false })
+      .limit(1);
+
+    expect(error).toBeNull();
+    expect(rows?.[0]?.wrong_count).toBe(VALID_BODY.wrong_count);
   });
 
-  it("accepts score 0 and duration_seconds 1 at validation boundaries", async () => {
+  it("accepts score 0, wrong_count 0 and duration_seconds 1 at validation boundaries", async () => {
     const cookies = await signInChild(CHILD_A_USERNAME, CHILD_A_PICTURES);
     const body = {
       practice_set_id: PRACTICE_SET_ID,
       score: 0,
+      wrong_count: 0,
       duration_seconds: 1,
     };
 
@@ -96,6 +116,41 @@ describe.skipIf(!supabaseUp)("POST /api/practice/complete", () => {
     expect(json.session.completed_at).toBeTruthy();
   });
 
+  it("rejects missing wrong_count", async () => {
+    const cookies = await signInChild(CHILD_A_USERNAME, CHILD_A_PICTURES);
+    const response = await postJson(
+      completeEndpoint,
+      {
+        practice_set_id: PRACTICE_SET_ID,
+        score: 0,
+        duration_seconds: 1,
+      },
+      cookies,
+      "/api/practice/complete",
+    );
+
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toEqual({ error: "Invalid request" });
+  });
+
+  it("rejects negative wrong_count", async () => {
+    const cookies = await signInChild(CHILD_A_USERNAME, CHILD_A_PICTURES);
+    const response = await postJson(
+      completeEndpoint,
+      {
+        practice_set_id: PRACTICE_SET_ID,
+        score: 0,
+        wrong_count: -1,
+        duration_seconds: 1,
+      },
+      cookies,
+      "/api/practice/complete",
+    );
+
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toEqual({ error: "Invalid request" });
+  });
+
   it("rejects duration_seconds below 1", async () => {
     const cookies = await signInChild(CHILD_A_USERNAME, CHILD_A_PICTURES);
     const response = await postJson(
@@ -103,6 +158,7 @@ describe.skipIf(!supabaseUp)("POST /api/practice/complete", () => {
       {
         practice_set_id: PRACTICE_SET_ID,
         score: 0,
+        wrong_count: 0,
         duration_seconds: 0,
       },
       cookies,
@@ -120,6 +176,7 @@ describe.skipIf(!supabaseUp)("POST /api/practice/complete", () => {
       {
         practice_set_id: "not-a-valid-uuid",
         score: 0,
+        wrong_count: 0,
         duration_seconds: 1,
       },
       cookies,
@@ -141,6 +198,7 @@ describe.skipIf(!supabaseUp)("POST /api/practice/complete", () => {
         child_id: childB.id,
         practice_set_id: PRACTICE_SET_ID,
         score: 5,
+        wrong_count: 1,
         duration_seconds: 60,
       })
       .select("id");
