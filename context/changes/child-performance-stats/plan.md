@@ -275,21 +275,21 @@ MVP session volume per child is small; a single wider select of own sessions is 
 
 #### Automated
 
-- [x] 1.1 Unit tests pass: `npm run test:unit`
-- [x] 1.2 Full test run passes: `npm run test:run`
-- [x] 1.3 Linting passes: `npm run lint`
+- [x] 1.1 Unit tests pass: `npm run test:unit` — 2559090
+- [x] 1.2 Full test run passes: `npm run test:run` — 2559090
+- [x] 1.3 Linting passes: `npm run lint` — 2559090
 
 #### Manual
 
-- [x] 1.4 Local migration applies and a completed child session row shows non-null `wrong_count` matching misses
+- [x] 1.4 Local migration applies and a completed child session row shows non-null `wrong_count` matching misses — 2559090
 
 ### Phase 2: Stats + praise mappers
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass: `npm run test:unit`
-- [ ] 2.2 Full test run passes: `npm run test:run`
-- [ ] 2.3 Linting passes: `npm run lint`
+- [x] 2.1 Unit tests pass: `npm run test:unit`
+- [x] 2.2 Full test run passes: `npm run test:run`
+- [x] 2.3 Linting passes: `npm run lint`
 
 ### Phase 3: Progress UI
 

@@ -38,4 +38,6 @@ export interface ProgressSessionDTO {
   score: number;
   completed_at: string;
   practice_set_title: string;
+  /** Null on pre-migration rows; UI hides good/misses when absent. */
+  wrong_count: number | null;
 }

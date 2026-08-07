@@ -15,6 +15,7 @@ export interface ProgressSessionRow {
   id: string;
   score: number;
   completed_at: string;
+  wrong_count: number | null;
   practice_sets: { title: string } | null;
 }
 
@@ -34,6 +35,7 @@ export function mapProgressSessions(
       score: row.score,
       completed_at: row.completed_at,
       practice_set_title: title.length > 0 ? title : PROGRESS_SET_TITLE_FALLBACK,
+      wrong_count: row.wrong_count ?? null,
     };
   });
 }
@@ -48,7 +50,7 @@ export async function listChildSessions(
 ): Promise<ProgressSessionDTO[]> {
   const { data, error } = await supabase
     .from("practice_sessions")
-    .select("id, score, completed_at, practice_sets(title)")
+    .select("id, score, completed_at, wrong_count, practice_sets(title)")
     .eq("child_id", childId)
     .order("completed_at", { ascending: false })
     .limit(PROGRESS_HISTORY_LIMIT);

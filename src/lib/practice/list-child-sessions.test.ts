@@ -11,6 +11,7 @@ function row(overrides: Partial<ProgressSessionRow> & Pick<ProgressSessionRow, "
   return {
     score: 3,
     completed_at: "2026-08-01T12:00:00.000Z",
+    wrong_count: null,
     practice_sets: { title: "Easy Addition" },
     ...overrides,
   };
@@ -37,12 +38,13 @@ describe("mapProgressSessions", () => {
     expect(mapped.map((s) => s.id)).toEqual(["session-0", "session-1", "session-2", "session-3", "session-4"]);
   });
 
-  it("maps score, completed_at, and practice_set_title onto the DTO", () => {
+  it("maps score, completed_at, practice_set_title, and wrong_count onto the DTO", () => {
     const mapped = mapProgressSessions([
       row({
         id: "abc",
         score: 12,
         completed_at: "2026-08-03T10:00:00.000Z",
+        wrong_count: 3,
         practice_sets: { title: "Hard Addition" },
       }),
     ]);
@@ -53,8 +55,14 @@ describe("mapProgressSessions", () => {
         score: 12,
         completed_at: "2026-08-03T10:00:00.000Z",
         practice_set_title: "Hard Addition",
+        wrong_count: 3,
       },
     ]);
+  });
+
+  it("passes through null wrong_count for pre-migration rows", () => {
+    const mapped = mapProgressSessions([row({ id: "legacy", wrong_count: null })]);
+    expect(mapped[0]?.wrong_count).toBeNull();
   });
 
   it("falls back to Practice when practice_sets is null", () => {
