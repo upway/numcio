@@ -281,21 +281,21 @@ Capture the known signup cleanup failure explicitly, extend secrets/docs/config-
 
 #### Automated
 
-- [x] 2.1 `npm run build` and `npm run lint` pass
-- [x] 2.2 ErrorBoundary module typechecks and is imported from the listed pages
+- [x] 2.1 `npm run build` and `npm run lint` pass — f564b82
+- [x] 2.2 ErrorBoundary module typechecks and is imported from the listed pages — f564b82
 
 #### Manual
 
-- [x] 2.3 Production-enabled deploy: deliberate client throw → Issue in Sentry + fallback UI visible
-- [x] 2.4 Local/dev with non-production environment does not send client events
+- [x] 2.3 Production-enabled deploy: deliberate client throw → Issue in Sentry + fallback UI visible — f564b82
+- [x] 2.4 Local/dev with non-production environment does not send client events — f564b82
 
 ### Phase 3: App Capture + Ops Handoff
 
 #### Automated
 
-- [ ] 3.1 `npm run test:config-smoke` passes with Sentry keys documented
-- [ ] 3.2 `npm run lint` and `npm run build` pass
-- [ ] 3.3 Unit/integration suites still pass
+- [x] 3.1 `npm run test:config-smoke` passes with Sentry keys documented
+- [x] 3.2 `npm run lint` and `npm run build` pass
+- [x] 3.3 Unit/integration suites still pass
 
 #### Manual
 
