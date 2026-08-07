@@ -31,6 +31,9 @@ pnpm-debug.log*
 # cursor IDE tooling (local prompts, skills, settings)
 .cursor/
 
+# course CLI tooling (nested repo; not part of the app)
+10x-cli/
+
 # playwright
 playwright-report/
 test-results/
