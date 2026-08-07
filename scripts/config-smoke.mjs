@@ -34,7 +34,11 @@ const DOCUMENTED_OPTIONAL_ENV = [
   "PUBLIC_SENTRY_ENVIRONMENT",
 ];
 
-const EXPECTED_MIGRATIONS = ["20260627120000_child_domain_schema.sql", "20260708120000_guest_practice_anon_select.sql"];
+const EXPECTED_MIGRATIONS = [
+  "20260627120000_child_domain_schema.sql",
+  "20260708120000_guest_practice_anon_select.sql",
+  "20260807120000_practice_sessions_wrong_count.sql",
+];
 
 const ALL_DOCUMENTED_ENV = [...REQUIRED_ENV, ...DOCUMENTED_OPTIONAL_ENV];
 
